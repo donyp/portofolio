@@ -26,12 +26,9 @@ import {
     Briefcase,
     Zap,
     Clock,
-    Palette,
     Monitor,
     Smartphone,
-    Reply,
-    Send,
-    Mail
+    Reply
 } from "lucide-react";
 import Swal from "sweetalert2";
 
@@ -60,21 +57,17 @@ const Admin = () => {
     const [newProject, setNewProject] = useState({ Title: "", Description: "", Link: "", Img: "", category: "Design", video_url: "", lottie_url: "" });
     // New feature states
     const [testimonials, setTestimonials] = useState([]);
-    const [services, setServices] = useState([]);
     const [experiences, setExperiences] = useState([]);
     const [activityLogs, setActivityLogs] = useState([]);
     const [pageViews, setPageViews] = useState([]);
     const [editingTestimonial, setEditingTestimonial] = useState(null);
     const [newTestimonial, setNewTestimonial] = useState({ client_name: "", client_role: "", client_photo: "", rating: 5, review_text: "", is_featured: false });
-    const [editingService, setEditingService] = useState(null);
-    const [newService, setNewService] = useState({ title: "", description: "", icon: "Palette", price_text: "", whatsapp_template: "", whatsapp_number: "", sort_order: 0, is_active: true });
     const [editingExperience, setEditingExperience] = useState(null);
     const [newExperience, setNewExperience] = useState({ year: "", title: "", company: "", description: "", sort_order: 0 });
     const [allGeneralComments, setAllGeneralComments] = useState([]);
     const [adminReplyingTo, setAdminReplyingTo] = useState(null);
     const [adminReplyContent, setAdminReplyContent] = useState("");
     const [isSubmittingReply, setIsSubmittingReply] = useState(false);
-    const [serviceOrders, setServiceOrders] = useState([]);
 
     useEffect(() => {
         const checkAuth = async () => {
@@ -179,22 +172,18 @@ const Admin = () => {
 
     const fetchExtendedData = async () => {
         try {
-            const [testRes, svcRes, expRes, logRes, pvRes, genCommentsRes, ordersRes] = await Promise.all([
+            const [testRes, expRes, logRes, pvRes, genCommentsRes] = await Promise.all([
                 supabase.from("testimonials").select("*").order("created_at", { ascending: false }),
-                supabase.from("services").select("*").order("sort_order", { ascending: true }),
                 supabase.from("experiences").select("*").order("sort_order", { ascending: true }),
                 supabase.from("activity_logs").select("*").order("created_at", { ascending: false }).limit(50),
                 supabase.from("page_views").select("*").order("created_at", { ascending: false }).limit(500),
-                supabase.from("portfolio_comments").select("*").order("created_at", { ascending: false }),
-                supabase.from("service_orders").select("*").order("created_at", { ascending: false })
+                supabase.from("portfolio_comments").select("*").order("created_at", { ascending: false })
             ]);
             if (testRes.data) setTestimonials(testRes.data);
-            if (svcRes.data) setServices(svcRes.data);
             if (expRes.data) setExperiences(expRes.data);
             if (logRes.data) setActivityLogs(logRes.data);
             if (pvRes.data) setPageViews(pvRes.data);
             if (genCommentsRes.data) setAllGeneralComments(genCommentsRes.data);
-            if (ordersRes.data) setServiceOrders(ordersRes.data);
         } catch (err) {
             console.error("Extended data fetch:", err);
         }
@@ -337,38 +326,6 @@ const Admin = () => {
         } catch (err) { console.error(err); }
     };
 
-    const handleUpdateOrderStatus = async (id, status) => {
-        const { error } = await supabase.from("service_orders").update({ status }).eq("id", id);
-        if (error) {
-            console.error("Update Status Error:", error);
-            Swal.fire("Error", "Gagal merubah status: " + error.message, "error");
-        } else {
-            Swal.fire({ title: "Updated!", text: "Status berhasil diubah.", icon: "success", timer: 1500, showConfirmButton: false, background: "#030014", color: "#fff" });
-            fetchExtendedData();
-        }
-    };
-
-    const handleDeleteOrder = async (id, name) => {
-        const result = await Swal.fire({
-            title: "Delete order from " + name + "?",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonColor: "#d33",
-            background: "#030014",
-            color: "#fff"
-        });
-        if (result.isConfirmed) {
-            const { error } = await supabase.from("service_orders").delete().eq("id", id);
-            if (error) {
-                console.error("Delete Order Error:", error);
-                Swal.fire("Error", "Gagal menghapus: " + error.message, "error");
-            } else {
-                Swal.fire({ title: "Deleted!", text: "Pesanan telah dihapus.", icon: "success", timer: 1500, showConfirmButton: false, background: "#030014", color: "#fff" });
-                fetchExtendedData();
-            }
-        }
-    };
-
     // Testimonial CRUD
     const handleSaveTestimonial = async () => {
         if (!newTestimonial.client_name?.trim() || !newTestimonial.review_text?.trim()) {
@@ -399,40 +356,6 @@ const Admin = () => {
                 return;
             }
             logActivity("Deleted", "Testimonial", name);
-            fetchExtendedData();
-        }
-    };
-
-    // Service CRUD
-    const handleSaveService = async () => {
-        if (!newService.title?.trim()) {
-            toast.error("Judul layanan wajib diisi!");
-            return;
-        }
-        setLoading(true);
-        const { error } = editingService
-            ? await supabase.from("services").update(newService).eq("id", editingService.id)
-            : await supabase.from("services").insert([newService]);
-        if (error) Swal.fire("Error", error.message, "error");
-        else {
-            Swal.fire("Success", editingService ? "Service updated!" : "Service added!", "success");
-            logActivity(editingService ? "Updated" : "Created", "Service", newService.title);
-            setNewService({ title: "", description: "", icon: "Palette", price_text: "", whatsapp_template: "", whatsapp_number: "", sort_order: 0, is_active: true });
-            setEditingService(null);
-            fetchExtendedData();
-        }
-        setLoading(false);
-    };
-
-    const handleDeleteService = async (id, title) => {
-        const result = await Swal.fire({ title: "Delete service?", icon: "warning", showCancelButton: true, confirmButtonColor: "#d33", background: "#030014", color: "#fff" });
-        if (result.isConfirmed) {
-            const { error } = await supabase.from("services").delete().eq("id", id);
-            if (error) {
-                toast.error("Error: " + error.message);
-                return;
-            }
-            logActivity("Deleted", "Service", title);
             fetchExtendedData();
         }
     };
@@ -594,8 +517,6 @@ const Admin = () => {
                         { id: "skills", label: "Skills & More", icon: Code2 },
                         { id: "gen_comments", label: "General Comments", icon: MessageSquare },
                         { id: "testimonials", label: "Testimonials", icon: Heart },
-                        { id: "services", label: "Services", icon: Palette },
-                        { id: "service_orders", label: "Orders", icon: Send },
                         { id: "timeline", label: "Timeline", icon: Briefcase },
                         { id: "analytics", label: "Analytics", icon: TrendingUp },
                         { id: "activity", label: "Activity Log", icon: Clock },
@@ -611,11 +532,6 @@ const Admin = () => {
                         >
                             <item.icon className="w-5 h-5" />
                             <span className="font-medium">{item.label}</span>
-                            {item.id === "service_orders" && serviceOrders.filter(o => o.status === 'pending').length > 0 && (
-                                <span className="ml-auto bg-pink-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
-                                    {serviceOrders.filter(o => o.status === 'pending').length}
-                                </span>
-                            )}
                         </button>
                     ))}
                 </nav>
@@ -648,8 +564,6 @@ const Admin = () => {
                             { id: "skills", label: "Skills", icon: Code2 },
                             { id: "gen_comments", label: "Gen Comm", icon: MessageSquare },
                             { id: "testimonials", label: "Reviews", icon: Heart },
-                            { id: "services", label: "Services", icon: Palette },
-                            { id: "service_orders", label: "Orders", icon: Send },
                             { id: "timeline", label: "Timeline", icon: Briefcase },
                             { id: "analytics", label: "Analytics", icon: TrendingUp },
                             { id: "activity", label: "Logs", icon: Clock },
@@ -665,11 +579,6 @@ const Admin = () => {
                             >
                                 <item.icon className="w-4 h-4" />
                                 <span className="text-sm font-medium">{item.label}</span>
-                                {item.id === "service_orders" && serviceOrders.filter(o => o.status === 'pending').length > 0 && (
-                                    <span className="bg-pink-500 text-white text-[9px] font-bold px-1 py-0.5 rounded-full min-w-[14px] text-center leading-none">
-                                        {serviceOrders.filter(o => o.status === 'pending').length}
-                                    </span>
-                                )}
                             </button>
                         ))}
                     </div>
@@ -1070,7 +979,6 @@ const Admin = () => {
                             {[
                                 { label: "New Project", action: () => { setEditingProject(null); setNewProject({ Title: "", Description: "", Link: "", Img: "", category: "Design", video_url: "", lottie_url: "" }); setIsEditingProject(true); setActiveTab("projects"); }, icon: FolderKanban, color: "text-blue-400" },
                                 { label: "Add Review", action: () => setActiveTab("testimonials"), icon: MessageSquare, color: "text-green-400" },
-                                { label: "Add Service", action: () => setActiveTab("services"), icon: Palette, color: "text-pink-400" },
                             ].map((item, i) => (
                                 <button key={i} onClick={item.action} className="flex items-center gap-2 p-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-all text-sm">
                                     <item.icon className={`w-4 h-4 ${item.color}`} />
@@ -1132,54 +1040,6 @@ const Admin = () => {
                         </div>
                     </div>
                 )}
-                {/* Services Tab */}
-                {activeTab === "services" && (
-                    <div className="space-y-8 animate-fadeIn">
-                        <h2 className="text-2xl font-bold">Services Manager</h2>
-                        <div className="bg-white/5 border border-white/10 p-6 rounded-2xl space-y-4">
-                            <h3 className="font-bold">{editingService ? "Edit Service" : "Add Service"}</h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <input className="bg-white/5 border border-white/10 rounded-xl p-3 outline-none focus:border-indigo-500" placeholder="Service Title" value={newService.title} onChange={e => setNewService({ ...newService, title: e.target.value })} />
-                                <input className="bg-white/5 border border-white/10 rounded-xl p-3 outline-none focus:border-indigo-500" placeholder="Price (e.g. Rp 500.000)" value={newService.price_text} onChange={e => setNewService({ ...newService, price_text: e.target.value })} />
-                                <input className="bg-white/5 border border-white/10 rounded-xl p-3 outline-none focus:border-indigo-500" placeholder="WhatsApp Number (e.g. 085117778351)" value={newService.whatsapp_number} onChange={e => setNewService({ ...newService, whatsapp_number: e.target.value })} />
-                                <select className="bg-white/5 border border-white/10 rounded-xl p-3 outline-none text-white" value={newService.icon} onChange={e => setNewService({ ...newService, icon: e.target.value })}>
-                                    {["Palette", "PenTool", "Layout", "Film", "Camera", "Monitor", "Sparkles"].map(ic => <option key={ic} value={ic} className="bg-gray-900">{ic}</option>)}
-                                </select>
-                                <input className="bg-white/5 border border-white/10 rounded-xl p-3 outline-none focus:border-indigo-500" type="number" placeholder="Sort Order" value={newService.sort_order} onChange={e => setNewService({ ...newService, sort_order: parseInt(e.target.value) || 0 })} />
-                            </div>
-                            <textarea className="w-full bg-white/5 border border-white/10 rounded-xl p-3 h-20 outline-none focus:border-indigo-500" placeholder="Description" value={newService.description} onChange={e => setNewService({ ...newService, description: e.target.value })} />
-                            <textarea className="w-full bg-white/5 border border-white/10 rounded-xl p-3 h-16 outline-none focus:border-indigo-500" placeholder="WhatsApp template message" value={newService.whatsapp_template} onChange={e => setNewService({ ...newService, whatsapp_template: e.target.value })} />
-                            <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer w-fit">
-                                <input
-                                    type="checkbox"
-                                    checked={newService.is_active !== false}
-                                    onChange={e => setNewService({ ...newService, is_active: e.target.checked })}
-                                    className="rounded border-white/20 bg-white/5 text-indigo-500 focus:ring-indigo-500"
-                                />
-                                Service Active
-                            </label>
-                            <div className="flex gap-3">
-                                <button onClick={handleSaveService} className="bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-6 py-2 rounded-xl hover:bg-indigo-500 hover:text-white transition-all font-bold flex items-center gap-2">
-                                    <Save className="w-4 h-4" /> {editingService ? "Update" : "Add"}
-                                </button>
-                                {editingService && <button onClick={() => { setEditingService(null); setNewService({ title: "", description: "", icon: "Palette", price_text: "", whatsapp_template: "", whatsapp_number: "", sort_order: 0, is_active: true }); }} className="text-gray-400 hover:text-white px-4 py-2">Cancel</button>}
-                            </div>
-                        </div>
-                        <div className="space-y-3">
-                            {services.map(s => (
-                                <div key={s.id} className="bg-white/5 border border-white/10 p-4 rounded-xl flex items-center justify-between">
-                                    <div><p className="font-semibold">{s.title}</p><p className="text-sm text-gray-400">{s.price_text || "No price set"} • Order #{s.sort_order}</p></div>
-                                    <div className="flex gap-2">
-                                        <button onClick={() => { setEditingService(s); setNewService({ title: s.title || "", description: s.description || "", icon: s.icon || "Palette", price_text: s.price_text || "", whatsapp_template: s.whatsapp_template || "", whatsapp_number: s.whatsapp_number || "", sort_order: s.sort_order ?? 0, is_active: s.is_active !== false }); }} className="p-2 bg-white/5 rounded-lg hover:bg-white/10"><Edit2 className="w-4 h-4 text-blue-400" /></button>
-                                        <button onClick={() => handleDeleteService(s.id, s.title)} className="p-2 bg-white/5 rounded-lg hover:bg-red-500/20"><Trash2 className="w-4 h-4 text-red-400" /></button>
-                                    </div>
-                                </div>
-                            ))}
-                            {services.length === 0 && <p className="text-gray-500 text-center py-8">No services yet.</p>}
-                        </div>
-                    </div>
-                )}
-
                 {/* Timeline Tab */}
                 {activeTab === "timeline" && (
                     <div className="space-y-8 animate-fadeIn">
@@ -1383,82 +1243,6 @@ const Admin = () => {
                                 <div className="text-center py-20 bg-white/5 border border-white/10 rounded-3xl border-dashed">
                                     <MessageSquare className="w-12 h-12 text-gray-600 mx-auto mb-4 opacity-20" />
                                     <p className="text-gray-500 font-medium">No general comments found.</p>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                )}
-                {/* Service Orders Tab */}
-                {activeTab === "service_orders" && (
-                    <div className="space-y-8 animate-fadeIn">
-                        <div className="flex items-center justify-between">
-                            <h2 className="text-2xl font-bold flex items-center gap-3">
-                                <Send className="w-8 h-8 text-pink-400" />
-                                Service Orders
-                            </h2>
-                            <div className="flex gap-2">
-                                <span className="px-3 py-1 bg-pink-500/20 text-pink-400 rounded-full text-xs font-bold border border-pink-500/30">
-                                    {serviceOrders.filter(o => o.status === 'pending').length} PENDING
-                                </span>
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 gap-6">
-                            {serviceOrders.map(order => (
-                                <div key={order.id} className="bg-white/5 border border-white/10 p-6 rounded-3xl space-y-4 hover:border-pink-500/30 transition-all">
-                                    <div className="flex items-start justify-between">
-                                        <div className="flex gap-4">
-                                            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${order.status === 'pending' ? 'bg-orange-500/20 text-orange-400' :
-                                                order.status === 'contacted' ? 'bg-blue-500/20 text-blue-400' :
-                                                    'bg-green-500/20 text-green-400'
-                                                }`}>
-                                                <Send className="w-6 h-6" />
-                                            </div>
-                                            <div>
-                                                <p className="font-bold text-lg text-white">{order.name}</p>
-                                                <p className="text-pink-400 font-medium text-sm">{order.service_title}</p>
-                                                <p className="text-gray-500 text-xs mt-1">{new Date(order.created_at).toLocaleString()}</p>
-                                            </div>
-                                        </div>
-                                        <div className="flex items-center gap-3">
-                                            <select
-                                                value={order.status}
-                                                onChange={(e) => handleUpdateOrderStatus(order.id, e.target.value)}
-                                                className="bg-black/40 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white outline-none focus:border-pink-500"
-                                            >
-                                                <option value="pending" className="bg-gray-900">Pending</option>
-                                                <option value="contacted" className="bg-gray-900">Contacted</option>
-                                                <option value="completed" className="bg-gray-900">Completed</option>
-                                            </select>
-                                            <button
-                                                onClick={() => handleDeleteOrder(order.id, order.name)}
-                                                className="p-2 bg-red-500/10 text-red-400 rounded-xl hover:bg-red-500 hover:text-white transition-all"
-                                            >
-                                                <Trash2 className="w-4 h-4" />
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        <div className="bg-black/20 p-4 rounded-2xl border border-white/5">
-                                            <p className="text-xs text-gray-500 uppercase tracking-wider mb-2">Contact Info</p>
-                                            <div className="flex items-center gap-2 text-indigo-400 font-mono text-sm">
-                                                <Mail className="w-4 h-4" />
-                                                {order.contact}
-                                            </div>
-                                        </div>
-                                        <div className="bg-black/20 p-4 rounded-2xl border border-white/5">
-                                            <p className="text-xs text-gray-500 uppercase tracking-wider mb-2">Message</p>
-                                            <p className="text-gray-300 text-sm italic line-clamp-2">&ldquo;{order.message || 'No message provided'}&rdquo;</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
-
-                            {serviceOrders.length === 0 && (
-                                <div className="text-center py-20 bg-white/5 border border-white/10 rounded-3xl border-dashed">
-                                    <Send className="w-12 h-12 text-gray-600 mx-auto mb-4 opacity-20" />
-                                    <p className="text-gray-500 font-medium">No service orders yet.</p>
                                 </div>
                             )}
                         </div>

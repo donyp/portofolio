@@ -6,7 +6,6 @@ const NAV_ITEMS = [
     { href: "/", label: "Home", type: "section" },
     { href: "#About", label: "About", type: "section" },
     { href: "#Portofolio", label: "Works", type: "section" },
-    { href: "/services", label: "Services", type: "route" },
     { href: "#Contact", label: "Contact", type: "section" },
 ];
 

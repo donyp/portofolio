@@ -13,7 +13,6 @@ import Testimonials from "./components/Testimonials";
 import { supabase } from "./supabase";
 
 const ProjectDetails = lazy(() => import("./components/ProjectDetail"));
-const Services = lazy(() => import("./Pages/Services"));
 const Admin = lazy(() => import("./Pages/Admin"));
 const NotFoundPage = lazy(() => import("./Pages/404"));
 
@@ -167,7 +166,6 @@ function App() {
           <Route element={<Layout showWelcome={showWelcome} setShowWelcome={handleWelcomeComplete} />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/project/:id" element={<ProjectDetails />} />
-            <Route path="/services" element={<Services />} />
           </Route>
           <Route path="/admin" element={<Admin />} />
           <Route path="*" element={<NotFoundPage />} />

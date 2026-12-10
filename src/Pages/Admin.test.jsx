@@ -20,11 +20,9 @@ describe('Admin dashboard', () => {
       'Skills & More',
       'General Comments',
       'Testimonials',
-      'Services',
       'Timeline',
       'Analytics',
       'Activity Log',
-      'Orders',
       'Settings',
     ]
 
