@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
-  ArrowLeft, Code2, Star,
+  ArrowLeft, Code2, Star, Share2,
   ChevronRight, Layout, Globe, Package, Cpu, Code, Heart, Stars, Eye
 } from "lucide-react";
 import { supabase } from "../supabase";
@@ -304,6 +304,29 @@ const ProjectDetails = () => {
                   <Eye className="w-4 h-4 md:w-5 md:h-5 text-blue-400" />
                   <span className="font-medium">{formatNumber(views)} {views === 1 ? 'View' : 'Views'}</span>
                 </div>
+
+                {/* Share Button */}
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const shareUrl = window.location.href;
+                    try {
+                      if (navigator.share) {
+                        await navigator.share({ title: project.Title, url: shareUrl });
+                      } else {
+                        await navigator.clipboard.writeText(shareUrl);
+                        toast.success("Link proyek disalin!");
+                      }
+                    } catch {
+                      // User cancelled native share
+                    }
+                  }}
+                  aria-label="Share project"
+                  className="group relative inline-flex items-center space-x-1.5 md:space-x-2 px-4 md:px-8 py-2.5 md:py-4 rounded-xl bg-white/5 border border-white/10 hover:bg-indigo-500/10 hover:border-indigo-500/40 backdrop-blur-xl text-gray-300 hover:text-indigo-300 transition-all duration-300 text-sm md:text-base"
+                >
+                  <Share2 className="w-4 h-4 md:w-5 md:h-5" />
+                  <span className="font-medium">Share</span>
+                </button>
               </div>
 
               {/* Rating System */}
@@ -317,7 +340,9 @@ const ProjectDetails = () => {
                     {[1, 2, 3, 4, 5].map((star) => (
                       <button
                         key={star}
+                        type="button"
                         onClick={() => handleRating(star)}
+                        aria-label={`Rate ${star} out of 5 stars`}
                         className={`transition-all duration-300 transform hover:scale-125 ${userRating >= star ? 'text-yellow-400 fill-yellow-400' : 'text-gray-500 hover:text-yellow-400'}`}
                       >
                         <Star className={`w-6 h-6 ${userRating >= star ? 'fill-yellow-400' : ''}`} />

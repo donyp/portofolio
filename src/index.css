@@ -267,3 +267,18 @@ img {
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
 	background: rgba(99, 102, 241, 0.7);
 }
+
+@media (prefers-reduced-motion: reduce) {
+	html,
+	body {
+		scroll-behavior: auto !important;
+	}
+
+	.animate-blob,
+	.animate-float,
+	.animate-fadeIn,
+	.animate-slideInLeft,
+	.animate-slideInRight {
+		animation: none !important;
+	}
+}

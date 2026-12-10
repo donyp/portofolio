@@ -11,6 +11,7 @@ import WelcomeScreen from "./Pages/WelcomeScreen";
 import { AnimatePresence, motion } from 'framer-motion';
 import Testimonials from "./components/Testimonials";
 import ErrorBoundary from "./components/ErrorBoundary";
+import ScrollToTopButton from "./components/ScrollToTopButton";
 import { supabase } from "./supabase";
 
 const ProjectDetails = lazy(() => import("./components/ProjectDetail"));
@@ -65,6 +66,7 @@ const Layout = ({ showWelcome, setShowWelcome }) => (
           <Outlet />
         </PageTransition>
         <Footer />
+        <ScrollToTopButton />
       </>
     )}
   </>

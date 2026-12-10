@@ -112,6 +112,7 @@ export default function FullWidthTabs() {
   const [showAllCertificates, setShowAllCertificates] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
+  const [isLoading, setIsLoading] = useState(() => !localStorage.getItem('projects'));
   const isMobile = window.innerWidth < 768;
   const initialItems = isMobile ? 2 : 4;
 
@@ -155,6 +156,8 @@ export default function FullWidthTabs() {
       localStorage.setItem("techStacks", JSON.stringify(techStackData));
     } catch (error) {
       console.error("Error fetching data from Supabase:", error.message);
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 
@@ -353,29 +356,45 @@ export default function FullWidthTabs() {
             </div>
 
             <div className="container mx-auto flex justify-center items-center overflow-hidden">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 2xl:grid-cols-3 gap-5">
-                {displayedProjects.map((project, index) => (
-                  <div
-                    key={project.id || index}
-                    data-aos={index % 3 === 0 ? "fade-up-right" : index % 3 === 1 ? "fade-up" : "fade-up-left"}
-                    data-aos-duration={index % 3 === 0 ? "1000" : index % 3 === 1 ? "1200" : "1000"}
-                  >
-                    <CardProject
-                      Img={project.Img}
-                      Title={project.Title}
-                      Description={project.Description}
-                      Link={project.Link}
-                      id={project.id}
-                      likes={project.likes || 0}
-                      views={project.views || 0}
-                      video_url={project.video_url}
-                      average_rating={project.average_rating}
-                    />
-                  </div>
-                ))}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 2xl:grid-cols-3 gap-5 w-full">
+                {isLoading && projects.length === 0 ? (
+                  [...Array(3)].map((_, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-xl bg-white/5 border border-white/10 p-5 space-y-4 animate-pulse"
+                    >
+                      <div className="w-full h-48 rounded-lg bg-white/10" />
+                      <div className="h-5 w-2/3 rounded bg-white/10" />
+                      <div className="space-y-2">
+                        <div className="h-3 w-full rounded bg-white/10" />
+                        <div className="h-3 w-4/5 rounded bg-white/10" />
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  displayedProjects.map((project, index) => (
+                    <div
+                      key={project.id || index}
+                      data-aos={index % 3 === 0 ? "fade-up-right" : index % 3 === 1 ? "fade-up" : "fade-up-left"}
+                      data-aos-duration={index % 3 === 0 ? "1000" : index % 3 === 1 ? "1200" : "1000"}
+                    >
+                      <CardProject
+                        Img={project.Img}
+                        Title={project.Title}
+                        Description={project.Description}
+                        Link={project.Link}
+                        id={project.id}
+                        likes={project.likes || 0}
+                        views={project.views || 0}
+                        video_url={project.video_url}
+                        average_rating={project.average_rating}
+                      />
+                    </div>
+                  ))
+                )}
               </div>
             </div>
-            {filteredProjects.length === 0 && (
+            {!isLoading && filteredProjects.length === 0 && (
               <div className="w-full text-center py-10 mt-10">
                 <p className="text-gray-400 text-sm">No projects found matching your criteria.</p>
               </div>
