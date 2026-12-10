@@ -8,6 +8,11 @@ const CardProject = ({ Img, Title, Description, id, likes = 0, views = 0, video_
   const [likeCount, setLikeCount] = useState(likes);
   const [isLiked, setIsLiked] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [Img]);
 
   useEffect(() => {
     setLikeCount(likes);
@@ -74,12 +79,17 @@ const CardProject = ({ Img, Title, Description, id, likes = 0, views = 0, video_
                 playsInline
                 className="w-full h-full object-cover transition-transform duration-500 scale-105"
               />
-            ) : (
+            ) : Img && !imgError ? (
               <img
                 src={Img}
                 alt={Title}
+                onError={() => setImgError(true)}
                 className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
               />
+            ) : (
+              <div className="w-full h-full bg-white/5 flex items-center justify-center text-gray-500 text-xs">
+                No preview available
+              </div>
             )}
           </div>
 

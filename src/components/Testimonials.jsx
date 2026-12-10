@@ -6,6 +6,11 @@ const Testimonials = () => {
     const [testimonials, setTestimonials] = useState([]);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [loading, setLoading] = useState(true);
+    const [photoError, setPhotoError] = useState(false);
+
+    useEffect(() => {
+        setPhotoError(false);
+    }, [currentIndex]);
 
     useEffect(() => {
         fetchTestimonials();
@@ -72,10 +77,11 @@ const Testimonials = () => {
                             {/* Photo */}
                             <div className="shrink-0">
                                 <div className="w-20 h-20 md:w-24 md:h-24 rounded-full overflow-hidden border-2 border-purple-500/30 bg-white/5">
-                                    {current.client_photo ? (
+                                    {current.client_photo && !photoError ? (
                                         <img
                                             src={current.client_photo}
                                             alt={current.client_name}
+                                            onError={() => setPhotoError(true)}
                                             className="w-full h-full object-cover"
                                         />
                                     ) : (

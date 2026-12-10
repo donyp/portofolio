@@ -71,6 +71,7 @@ const ProjectDetails = () => {
   const navigate = useNavigate();
   const [project, setProject] = useState(null);
   const [, setIsImageLoaded] = useState(false);
+  const [imgError, setImgError] = useState(false);
   const [likes, setLikes] = useState(0);
   const [isLiked, setIsLiked] = useState(false);
   const [views, setViews] = useState(0);
@@ -81,7 +82,17 @@ const ProjectDetails = () => {
   const [totalRatings, setTotalRatings] = useState(0);
 
   useEffect(() => {
+    if (!project?.Title) return;
+    const previousTitle = document.title;
+    document.title = `${project.Title} | Doni Sugiharto`;
+    return () => {
+      document.title = previousTitle;
+    };
+  }, [project?.Title]);
+
+  useEffect(() => {
     window.scrollTo(0, 0);
+    setImgError(false);
     const fetchProjectData = async () => {
       // Try to get from localStorage first
       const storedProjects = safeJsonParse(localStorage.getItem("projects"), []);
@@ -421,13 +432,18 @@ const ProjectDetails = () => {
                     controls
                     className="w-full object-cover"
                   />
-                ) : (
+                ) : project.Img && !imgError ? (
                   <img
                     src={project.Img}
                     alt={project.Title}
-                    className="w-full  object-cover transform transition-transform duration-700 will-change-transform group-hover:scale-105"
+                    className="w-full object-cover transform transition-transform duration-700 will-change-transform group-hover:scale-105"
                     onLoad={() => setIsImageLoaded(true)}
+                    onError={() => setImgError(true)}
                   />
+                ) : (
+                  <div className="w-full aspect-video bg-white/5 flex items-center justify-center text-gray-500 text-sm">
+                    Preview image unavailable
+                  </div>
                 )}
                 <div className="absolute inset-0 border-2 border-white/0 group-hover:border-white/10 transition-colors duration-300 rounded-2xl" />
               </div>
