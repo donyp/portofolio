@@ -785,7 +785,7 @@ const Admin = () => {
                                 <div className="grid grid-cols-2 gap-3">
                                     {techStacks.map(skill => (
                                         <div key={skill.id} className="bg-white/5 border border-white/10 p-3 rounded-xl flex items-center justify-between">
-                                            <span className="text-sm">{skill.name}</span>
+                                            <span className="text-sm">{skill.name || skill.language}</span>
                                             <button onClick={() => handleDeleteTechStack(skill.id)} className="text-gray-500 hover:text-red-400"><Trash2 className="w-4 h-4" /></button>
                                         </div>
                                     ))}

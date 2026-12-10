@@ -22,11 +22,14 @@ const StatusBadge = memo(() => (
 
 
 
-const TechStack = memo(({ tech }) => (
-  <div className="px-4 py-2 hidden sm:block rounded-full bg-white/5 backdrop-blur-sm border border-white/10 text-sm text-gray-300 hover:bg-white/10 transition-colors">
-    {tech}
-  </div>
-));
+const TechStack = memo(({ tech }) => {
+  if (!tech) return null;
+  return (
+    <div className="px-4 py-2 hidden sm:block rounded-full bg-white/5 backdrop-blur-sm border border-white/10 text-sm text-gray-300 hover:bg-white/10 transition-colors">
+      {tech}
+    </div>
+  );
+});
 
 const CTAButton = memo(({ href, text, icon: Icon }) => (
   <a href={href}>
@@ -218,9 +221,10 @@ const Home = () => {
 
                 {/* Tech Stack */}
                 <div className="flex flex-wrap gap-3 justify-center" data-aos="fade-up" data-aos-delay="1200">
-                  {techStack.map((tech, index) => (
-                    <TechStack key={index} tech={tech.name} />
-                  ))}
+                  {techStack.map((tech, index) => {
+                    const label = tech.name || tech.language || tech.title;
+                    return label ? <TechStack key={tech.id || index} tech={label} /> : null;
+                  })}
                 </div>
 
                 {/* CTA Buttons */}
