@@ -285,7 +285,7 @@ const Komentar = () => {
             .subscribe();
 
         return () => {
-            subscription.unsubscribe();
+            subscription?.unsubscribe?.();
         };
     }, []);
 

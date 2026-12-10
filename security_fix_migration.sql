@@ -152,6 +152,7 @@ CREATE POLICY "pcomments_insert_public" ON public.portfolio_comments FOR INSERT 
     coalesce(is_pinned, false) = false
     AND char_length(coalesce(content, '')) BETWEEN 1 AND 1000
     AND char_length(coalesce(user_name, '')) BETWEEN 1 AND 60
+    AND (lower(trim(coalesce(user_name, ''))) <> 'doni' OR public.is_admin())
 );
 CREATE POLICY "pcomments_update_admin" ON public.portfolio_comments FOR UPDATE TO authenticated USING (public.is_admin()) WITH CHECK (public.is_admin());
 CREATE POLICY "pcomments_delete_admin" ON public.portfolio_comments FOR DELETE TO authenticated USING (public.is_admin());

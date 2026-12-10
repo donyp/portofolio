@@ -10,6 +10,7 @@ import ContactPage from "./Pages/Contact";
 import WelcomeScreen from "./Pages/WelcomeScreen";
 import { AnimatePresence, motion } from 'framer-motion';
 import Testimonials from "./components/Testimonials";
+import ErrorBoundary from "./components/ErrorBoundary";
 import { supabase } from "./supabase";
 
 const ProjectDetails = lazy(() => import("./components/ProjectDetail"));
@@ -145,33 +146,35 @@ function App() {
   }, []);
 
   return (
-    <BrowserRouter>
-      <Toaster
-        position="top-right"
-        toastOptions={{
-          className: 'glass-toast',
-          style: {
-            background: 'rgba(15, 12, 41, 0.8)',
-            color: '#fff',
-            backdropFilter: 'blur(10px)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
-            borderRadius: '12px',
-            fontSize: '14px'
-          },
-        }}
-      />
-      <PageViewTracker />
-      <Suspense fallback={<div className="min-h-screen bg-[#030014]" />}>
-        <Routes>
-          <Route element={<Layout showWelcome={showWelcome} setShowWelcome={handleWelcomeComplete} />}>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/project/:id" element={<ProjectDetails />} />
-          </Route>
-          <Route path="/admin" element={<Admin />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </Suspense>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            className: 'glass-toast',
+            style: {
+              background: 'rgba(15, 12, 41, 0.8)',
+              color: '#fff',
+              backdropFilter: 'blur(10px)',
+              border: '1px solid rgba(255, 255, 255, 0.1)',
+              borderRadius: '12px',
+              fontSize: '14px'
+            },
+          }}
+        />
+        <PageViewTracker />
+        <Suspense fallback={<div className="min-h-screen bg-[#030014]" />}>
+          <Routes>
+            <Route element={<Layout showWelcome={showWelcome} setShowWelcome={handleWelcomeComplete} />}>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/project/:id" element={<ProjectDetails />} />
+            </Route>
+            <Route path="/admin" element={<Admin />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }
 
