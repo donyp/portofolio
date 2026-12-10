@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Home, ArrowLeft, FolderSearch, Sparkles } from 'lucide-react';
+import { Home, ArrowLeft, FolderSearch } from 'lucide-react';
 
 export default function NotFoundPage() {
   const navigate = useNavigate();
@@ -72,10 +72,7 @@ export default function NotFoundPage() {
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
           <button
-            onClick={() => {
-              navigate("/");
-              setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 100);
-            }}
+            onClick={handleGoBack}
             className="group flex items-center gap-2 px-6 py-3 bg-white/5 border border-white/10 text-white rounded-xl hover:bg-white/10 hover:border-white/20 transition-all duration-300"
           >
             <ArrowLeft className="w-5 h-5 transition-transform group-hover:-translate-x-1" />

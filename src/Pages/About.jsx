@@ -1,5 +1,5 @@
-import React, { useEffect, memo, useMemo } from "react"
-import { FileText, Code, Award, Globe, ArrowUpRight, Sparkles, UserCheck } from "lucide-react"
+import { useEffect, useState, memo, useMemo } from "react"
+import { Code, Award, Globe, ArrowUpRight, Sparkles } from "lucide-react"
 import AOS from 'aos'
 import 'aos/dist/aos.css'
 import { supabase } from "../supabase"
@@ -115,11 +115,11 @@ const StatCard = memo(({ icon: Icon, color, value, label, description, animation
 ));
 
 const AboutPage = () => {
-  const [aboutImage, setAboutImage] = React.useState("");
+  const [aboutImage, setAboutImage] = useState("");
 
   // Memoized calculations
-  const [totalProjects, setTotalProjects] = React.useState(0);
-  const [totalCertificates, setTotalCertificates] = React.useState(0);
+  const [totalProjects, setTotalProjects] = useState(0);
+  const [totalCertificates, setTotalCertificates] = useState(0);
 
   const YearExperience = useMemo(() => {
     const startDate = new Date("2021-11-06");
@@ -140,11 +140,18 @@ const AboutPage = () => {
     const fetchData = async () => {
       try {
         // Try to get from localStorage first
-        const storedProjects = JSON.parse(localStorage.getItem("projects") || "[]");
-        const storedCertificates = JSON.parse(localStorage.getItem("certificates") || "[]");
+        let storedProjects = [];
+        let storedCertificates = [];
+        try {
+          storedProjects = JSON.parse(localStorage.getItem("projects") || "[]");
+          storedCertificates = JSON.parse(localStorage.getItem("certificates") || "[]");
+        } catch {
+          storedProjects = [];
+          storedCertificates = [];
+        }
 
-        if (storedProjects.length > 0) setTotalProjects(storedProjects.length);
-        if (storedCertificates.length > 0) setTotalCertificates(storedCertificates.length);
+        if (Array.isArray(storedProjects) && storedProjects.length > 0) setTotalProjects(storedProjects.length);
+        if (Array.isArray(storedCertificates) && storedCertificates.length > 0) setTotalCertificates(storedCertificates.length);
 
         // Fetch from Supabase anyway to ensure latest data or if local is empty
         const [projectsCount, certificatesCount, settingsData] = await Promise.all([
@@ -260,7 +267,7 @@ const AboutPage = () => {
               </div>
 
               <blockquote className="text-gray-300 text-center lg:text-left italic font-medium text-sm relative z-10 pl-6">
-                "Good design is not just about aesthetics, it's about solving problems with creativity."
+                &ldquo;Good design is not just about aesthetics, it&apos;s about solving problems with creativity.&rdquo;
               </blockquote>
             </div>
 

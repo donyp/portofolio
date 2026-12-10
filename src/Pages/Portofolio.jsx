@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 
 import { supabase } from "../supabase";
 
@@ -15,7 +15,7 @@ import TechStackIcon from "../components/TechStackIcon";
 import AOS from "aos";
 import "aos/dist/aos.css";
 import Certificate from "../components/Certificate";
-import { Code, Award, Boxes, Search, Filter } from "lucide-react";
+import { Code, Award, Boxes, Search } from "lucide-react";
 
 
 const ToggleButton = ({ onClick, isShowingMore }) => (
@@ -161,14 +161,22 @@ export default function FullWidthTabs() {
 
 
   useEffect(() => {
-    // Coba ambil dari localStorage dulu untuk load lebih cepat
-    const cachedProjects = localStorage.getItem('projects');
-    const cachedCertificates = localStorage.getItem('certificates');
-    const cachedTechStacks = localStorage.getItem('techStacks');
+    const safeParse = (raw) => {
+      try {
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    };
 
-    if (cachedProjects) setProjects(JSON.parse(cachedProjects));
-    if (cachedCertificates) setCertificates(JSON.parse(cachedCertificates));
-    if (cachedTechStacks) setTechStacks(JSON.parse(cachedTechStacks));
+    // Coba ambil dari localStorage dulu untuk load lebih cepat
+    const cachedProjects = safeParse(localStorage.getItem('projects'));
+    const cachedCertificates = safeParse(localStorage.getItem('certificates'));
+    const cachedTechStacks = safeParse(localStorage.getItem('techStacks'));
+
+    if (Array.isArray(cachedProjects)) setProjects(cachedProjects);
+    if (Array.isArray(cachedCertificates)) setCertificates(cachedCertificates);
+    if (Array.isArray(cachedTechStacks)) setTechStacks(cachedTechStacks);
 
     fetchData(); // Tetap panggil fetchData untuk sinkronisasi data terbaru
   }, [fetchData]);
@@ -187,8 +195,10 @@ export default function FullWidthTabs() {
 
   const filteredProjects = projects.filter(project => {
     const matchesCategory = activeCategory === "All" || project.category === activeCategory;
-    const matchesSearch = project.Title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      project.Description.toLowerCase().includes(searchQuery.toLowerCase());
+    const query = searchQuery.toLowerCase();
+    const title = (project.Title || "").toLowerCase();
+    const description = (project.Description || "").toLowerCase();
+    const matchesSearch = title.includes(query) || description.includes(query);
     return matchesCategory && matchesSearch;
   });
 
@@ -413,7 +423,7 @@ export default function FullWidthTabs() {
                     data-aos={index % 3 === 0 ? "fade-up-right" : index % 3 === 1 ? "fade-up" : "fade-up-left"}
                     data-aos-duration={index % 3 === 0 ? "1000" : index % 3 === 1 ? "1200" : "1000"}
                   >
-                    <TechStackIcon TechStackIcon={stack.icon} Language={stack.language} />
+                    <TechStackIcon TechStackIcon={stack.icon} Language={stack.name || stack.language || ""} />
                   </div>
                 ))}
               </div>

@@ -1,18 +1,15 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import toast from "react-hot-toast";
 import { supabase } from "../supabase";
 import {
-    LayoutDashboard,
     FolderKanban,
     Plus,
     Trash2,
     BarChart3,
-    ExternalLink,
     Save,
     X,
     Lock,
     Eye,
-    Video,
     Star,
     Heart,
     Award,
@@ -32,8 +29,6 @@ import {
     Palette,
     Monitor,
     Smartphone,
-    ArrowUp,
-    ArrowDown,
     Reply,
     Send,
     Mail
@@ -44,7 +39,7 @@ const Admin = () => {
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const loginShown = useRef(false);
     const [activeTab, setActiveTab] = useState("stats");
-    const [loading, setLoading] = useState(false);
+    const [, setLoading] = useState(false);
     const [stats, setStats] = useState({ projects: 0, likes: 0, views: 0 });
     const [projects, setProjects] = useState([]);
     const [certificates, setCertificates] = useState([]);
@@ -85,6 +80,20 @@ const Admin = () => {
         const checkAuth = async () => {
             const { data: { session } } = await supabase.auth.getSession();
             if (session) {
+                const allowedEmail = import.meta.env.VITE_ADMIN_EMAIL;
+                if (allowedEmail && session.user?.email !== allowedEmail) {
+                    toast.error("Akses ditolak: bukan akun admin.");
+                    await supabase.auth.signOut();
+                    promptLogin();
+                    return;
+                }
+                const { data: rpcAdmin, error: rpcError } = await supabase.rpc('is_admin');
+                if (!rpcError && rpcAdmin === false) {
+                    toast.error("Akses ditolak: akun tidak terdaftar sebagai admin.");
+                    await supabase.auth.signOut();
+                    promptLogin();
+                    return;
+                }
                 setIsAuthenticated(true);
                 fetchData();
             } else {
@@ -101,6 +110,7 @@ const Admin = () => {
         });
 
         return () => subscription.unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const promptLogin = () => {
@@ -218,7 +228,10 @@ const Admin = () => {
     };
 
     const handleCreateProject = async () => {
-        if (!newProject.Title || !newProject.Img) return;
+        if (!newProject.Title?.trim() || !newProject.Img?.trim()) {
+            toast.error("Judul dan Gambar proyek wajib diisi!");
+            return;
+        }
         setLoading(true);
         const { error } = editingProject
             ? await supabase.from("projects").update(newProject).eq("id", editingProject.id)
@@ -283,9 +296,12 @@ const Admin = () => {
         else fetchData();
     };
 
-    const handleCreateTechStack = async (name, icon) => {
-        if (!name || !icon) return;
-        const { error } = await supabase.from("tech_stacks").insert([{ name, icon }]);
+    const handleCreateTechStack = async (name, icon = "") => {
+        if (!name?.trim()) {
+            toast.error("Nama skill wajib diisi!");
+            return;
+        }
+        const { error } = await supabase.from("tech_stacks").insert([{ name: name.trim(), icon: (icon || "").trim() }]);
         if (error) Swal.fire("Error", error.message, "error");
         else fetchData();
     };
@@ -294,12 +310,6 @@ const Admin = () => {
         const { error } = await supabase.from("tech_stacks").delete().eq("id", id);
         if (error) Swal.fire("Error", error.message, "error");
         else fetchData();
-    };
-
-    const handleUpdateProjectMedia = async (id, video_url, lottie_url) => {
-        const { error } = await supabase.from("projects").update({ video_url, lottie_url }).eq("id", id);
-        if (error) Swal.fire("Error", error.message, "error");
-        else Swal.fire("Updated", "Project media updated!", "success");
     };
 
     const handleUpdateSEO = async () => {
@@ -361,7 +371,10 @@ const Admin = () => {
 
     // Testimonial CRUD
     const handleSaveTestimonial = async () => {
-        if (!newTestimonial.client_name || !newTestimonial.review_text) return;
+        if (!newTestimonial.client_name?.trim() || !newTestimonial.review_text?.trim()) {
+            toast.error("Nama klien dan isi review wajib diisi!");
+            return;
+        }
         setLoading(true);
         const { error } = editingTestimonial
             ? await supabase.from("testimonials").update(newTestimonial).eq("id", editingTestimonial.id)
@@ -380,7 +393,11 @@ const Admin = () => {
     const handleDeleteTestimonial = async (id, name) => {
         const result = await Swal.fire({ title: "Delete testimonial?", icon: "warning", showCancelButton: true, confirmButtonColor: "#d33", background: "#030014", color: "#fff" });
         if (result.isConfirmed) {
-            await supabase.from("testimonials").delete().eq("id", id);
+            const { error } = await supabase.from("testimonials").delete().eq("id", id);
+            if (error) {
+                toast.error("Error: " + error.message);
+                return;
+            }
             logActivity("Deleted", "Testimonial", name);
             fetchExtendedData();
         }
@@ -388,7 +405,10 @@ const Admin = () => {
 
     // Service CRUD
     const handleSaveService = async () => {
-        if (!newService.title) return;
+        if (!newService.title?.trim()) {
+            toast.error("Judul layanan wajib diisi!");
+            return;
+        }
         setLoading(true);
         const { error } = editingService
             ? await supabase.from("services").update(newService).eq("id", editingService.id)
@@ -407,7 +427,11 @@ const Admin = () => {
     const handleDeleteService = async (id, title) => {
         const result = await Swal.fire({ title: "Delete service?", icon: "warning", showCancelButton: true, confirmButtonColor: "#d33", background: "#030014", color: "#fff" });
         if (result.isConfirmed) {
-            await supabase.from("services").delete().eq("id", id);
+            const { error } = await supabase.from("services").delete().eq("id", id);
+            if (error) {
+                toast.error("Error: " + error.message);
+                return;
+            }
             logActivity("Deleted", "Service", title);
             fetchExtendedData();
         }
@@ -415,7 +439,10 @@ const Admin = () => {
 
     // Experience CRUD
     const handleSaveExperience = async () => {
-        if (!newExperience.title || !newExperience.year) return;
+        if (!newExperience.title?.trim() || !newExperience.year?.trim()) {
+            toast.error("Tahun dan posisi/judul wajib diisi!");
+            return;
+        }
         setLoading(true);
         const { error } = editingExperience
             ? await supabase.from("experiences").update(newExperience).eq("id", editingExperience.id)
@@ -434,7 +461,11 @@ const Admin = () => {
     const handleDeleteExperience = async (id, title) => {
         const result = await Swal.fire({ title: "Delete experience?", icon: "warning", showCancelButton: true, confirmButtonColor: "#d33", background: "#030014", color: "#fff" });
         if (result.isConfirmed) {
-            await supabase.from("experiences").delete().eq("id", id);
+            const { error } = await supabase.from("experiences").delete().eq("id", id);
+            if (error) {
+                toast.error("Error: " + error.message);
+                return;
+            }
             logActivity("Deleted", "Experience", title);
             fetchExtendedData();
         }
@@ -447,7 +478,8 @@ const Admin = () => {
         return (
             <div className={`space-y-3 ${depth > 0 ? 'ml-6 border-l-2 border-white/10 pl-4 mt-3' : ''}`}>
                 {thread.map(c => {
-                    const isCreator = c.user_name.toLowerCase().trim() === 'doni';
+                    const safeName = c.user_name || 'Anonymous';
+                    const isCreator = safeName.toLowerCase().trim() === 'doni';
                     return (
                         <div key={c.id} className="bg-white/5 border border-white/10 p-4 rounded-xl flex flex-col gap-2 relative transition-all hover:bg-white/10">
                             <div className="flex items-center justify-between">
@@ -456,11 +488,11 @@ const Admin = () => {
                                         <img src="/Photo.jpg" alt="Creator" className="w-6 h-6 rounded-full object-cover border border-purple-500/50" />
                                     ) : (
                                         <div className="w-6 h-6 bg-indigo-500/20 rounded-full flex items-center justify-center border border-indigo-500/30">
-                                            <span className="text-indigo-400 text-[10px] uppercase font-bold">{c.user_name[0]}</span>
+                                            <span className="text-indigo-400 text-[10px] uppercase font-bold">{safeName[0]}</span>
                                         </div>
                                     )}
                                     <span className={`font-bold text-sm ${isCreator ? 'text-purple-400' : 'text-indigo-400'}`}>
-                                        {c.user_name}
+                                        {safeName}
                                         {isCreator && <span className="ml-2 bg-gradient-to-r from-purple-600 to-indigo-600 text-[8px] px-1.5 py-0.5 rounded-full text-white tracking-wider">CREATOR</span>}
                                     </span>
                                 </div>
@@ -479,8 +511,12 @@ const Admin = () => {
                                     onClick={async () => {
                                         const result = await Swal.fire({ title: "Delete general comment?", text: "This will also delete all replies.", icon: "warning", showCancelButton: true, confirmButtonColor: "#d33", background: "#030014", color: "#fff" });
                                         if (result.isConfirmed) {
-                                            await supabase.from("portfolio_comments").delete().eq("id", c.id);
-                                            logActivity("Deleted", "Gen Comment", c.user_name);
+                                            const { error } = await supabase.from("portfolio_comments").delete().eq("id", c.id);
+                                            if (error) {
+                                                toast.error("Failed to delete comment: " + error.message);
+                                                return;
+                                            }
+                                            logActivity("Deleted", "Gen Comment", safeName);
                                             fetchExtendedData();
                                         }
                                     }}
@@ -492,7 +528,7 @@ const Admin = () => {
 
                             {adminReplyingTo?.id === c.id && adminReplyingTo?.isGeneral && (
                                 <div className="mt-3 bg-black/40 p-4 rounded-xl border border-white/10 relative">
-                                    <p className="text-xs text-gray-400 mb-2">Replying to {c.user_name} (General)</p>
+                                    <p className="text-xs text-gray-400 mb-2">Replying to {safeName} (General)</p>
                                     <textarea
                                         className="w-full bg-white/5 rounded-lg p-3 text-sm text-white focus:outline-none focus:border-indigo-500 border border-white/10 resize-none h-20"
                                         value={adminReplyContent}
@@ -507,16 +543,17 @@ const Admin = () => {
                                                 if (!adminReplyContent.trim()) return;
                                                 setIsSubmittingReply(true);
                                                 try {
-                                                    await supabase.from('portfolio_comments').insert([{
+                                                    const { error } = await supabase.from('portfolio_comments').insert([{
                                                         user_name: "Doni",
                                                         content: adminReplyContent,
                                                         parent_id: c.id
                                                     }]);
+                                                    if (error) throw error;
                                                     Swal.fire({ title: "Success", text: "Reply posted!", icon: "success", background: "#030014", color: "#fff" });
                                                     setAdminReplyContent("");
                                                     setAdminReplyingTo(null);
                                                     fetchExtendedData();
-                                                } catch (err) { Swal.fire("Error", "Failed to post reply.", "error"); }
+                                                } catch (err) { Swal.fire("Error", err?.message || "Failed to post reply.", "error"); }
                                                 finally { setIsSubmittingReply(false); }
                                             }}
                                             className="text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-1.5 rounded-lg transition-colors font-medium border border-indigo-500/50"
@@ -540,7 +577,7 @@ const Admin = () => {
     return (
         <div className="min-h-screen bg-[#030014] text-white flex">
             {/* Sidebar */}
-            <aside className="w-64 bg-white/5 border-r border-white/10 p-6 hidden md:block">
+            <aside className="relative w-64 bg-white/5 border-r border-white/10 p-6 hidden md:block pb-20">
                 <div className="flex items-center gap-3 mb-10">
                     <div className="p-2 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-lg">
                         <Lock className="w-5 h-5 text-white" />
@@ -777,13 +814,13 @@ const Admin = () => {
                                             onClick={() => {
                                                 setEditingProject(project);
                                                 setNewProject({
-                                                    Title: project.Title,
-                                                    Description: project.Description,
-                                                    Link: project.Link,
-                                                    Img: project.Img,
-                                                    category: project.category,
-                                                    video_url: project.video_url,
-                                                    lottie_url: project.lottie_url
+                                                    Title: project.Title || "",
+                                                    Description: project.Description || "",
+                                                    Link: project.Link || "",
+                                                    Img: project.Img || "",
+                                                    category: project.category || "Design",
+                                                    video_url: project.video_url || "",
+                                                    lottie_url: project.lottie_url || ""
                                                 });
                                                 setIsEditingProject(true);
                                                 window.scrollTo(0, 0);
@@ -1031,7 +1068,7 @@ const Admin = () => {
                         <h3 className="text-lg font-bold mb-4 flex items-center gap-2"><Zap className="w-5 h-5 text-yellow-400" /> Quick Actions</h3>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                             {[
-                                { label: "New Project", action: () => setActiveTab("projects"), icon: FolderKanban, color: "text-blue-400" },
+                                { label: "New Project", action: () => { setEditingProject(null); setNewProject({ Title: "", Description: "", Link: "", Img: "", category: "Design", video_url: "", lottie_url: "" }); setIsEditingProject(true); setActiveTab("projects"); }, icon: FolderKanban, color: "text-blue-400" },
                                 { label: "Add Review", action: () => setActiveTab("testimonials"), icon: MessageSquare, color: "text-green-400" },
                                 { label: "Add Service", action: () => setActiveTab("services"), icon: Palette, color: "text-pink-400" },
                             ].map((item, i) => (
@@ -1061,6 +1098,15 @@ const Admin = () => {
                                 </select>
                             </div>
                             <textarea className="w-full bg-white/5 border border-white/10 rounded-xl p-3 h-24 outline-none focus:border-indigo-500" placeholder="Review text..." value={newTestimonial.review_text} onChange={e => setNewTestimonial({ ...newTestimonial, review_text: e.target.value })} />
+                            <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer w-fit">
+                                <input
+                                    type="checkbox"
+                                    checked={Boolean(newTestimonial.is_featured)}
+                                    onChange={e => setNewTestimonial({ ...newTestimonial, is_featured: e.target.checked })}
+                                    className="rounded border-white/20 bg-white/5 text-indigo-500 focus:ring-indigo-500"
+                                />
+                                Featured Testimonial
+                            </label>
                             <div className="flex gap-3">
                                 <button onClick={handleSaveTestimonial} className="bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-6 py-2 rounded-xl hover:bg-indigo-500 hover:text-white transition-all font-bold flex items-center gap-2">
                                     <Save className="w-4 h-4" /> {editingTestimonial ? "Update" : "Add"}
@@ -1073,11 +1119,11 @@ const Admin = () => {
                                 <div key={t.id} className="bg-white/5 border border-white/10 p-4 rounded-xl flex items-center justify-between">
                                     <div className="flex-1">
                                         <p className="font-semibold">{t.client_name} <span className="text-gray-500 text-sm">— {t.client_role}</span></p>
-                                        <p className="text-gray-400 text-sm line-clamp-1">"{t.review_text}"</p>
+                                        <p className="text-gray-400 text-sm line-clamp-1">&ldquo;{t.review_text}&rdquo;</p>
                                         <div className="flex items-center gap-1 mt-1">{[...Array(t.rating || 5)].map((_, i) => <Star key={i} className="w-3 h-3 text-yellow-400 fill-yellow-400" />)}</div>
                                     </div>
                                     <div className="flex gap-2 ml-4">
-                                        <button onClick={() => { setEditingTestimonial(t); setNewTestimonial(t); }} className="p-2 bg-white/5 rounded-lg hover:bg-white/10"><Edit2 className="w-4 h-4 text-blue-400" /></button>
+                                        <button onClick={() => { setEditingTestimonial(t); setNewTestimonial({ client_name: t.client_name || "", client_role: t.client_role || "", client_photo: t.client_photo || "", rating: t.rating ?? 5, review_text: t.review_text || "", is_featured: Boolean(t.is_featured) }); }} className="p-2 bg-white/5 rounded-lg hover:bg-white/10"><Edit2 className="w-4 h-4 text-blue-400" /></button>
                                         <button onClick={() => handleDeleteTestimonial(t.id, t.client_name)} className="p-2 bg-white/5 rounded-lg hover:bg-red-500/20"><Trash2 className="w-4 h-4 text-red-400" /></button>
                                     </div>
                                 </div>
@@ -1103,6 +1149,15 @@ const Admin = () => {
                             </div>
                             <textarea className="w-full bg-white/5 border border-white/10 rounded-xl p-3 h-20 outline-none focus:border-indigo-500" placeholder="Description" value={newService.description} onChange={e => setNewService({ ...newService, description: e.target.value })} />
                             <textarea className="w-full bg-white/5 border border-white/10 rounded-xl p-3 h-16 outline-none focus:border-indigo-500" placeholder="WhatsApp template message" value={newService.whatsapp_template} onChange={e => setNewService({ ...newService, whatsapp_template: e.target.value })} />
+                            <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer w-fit">
+                                <input
+                                    type="checkbox"
+                                    checked={newService.is_active !== false}
+                                    onChange={e => setNewService({ ...newService, is_active: e.target.checked })}
+                                    className="rounded border-white/20 bg-white/5 text-indigo-500 focus:ring-indigo-500"
+                                />
+                                Service Active
+                            </label>
                             <div className="flex gap-3">
                                 <button onClick={handleSaveService} className="bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-6 py-2 rounded-xl hover:bg-indigo-500 hover:text-white transition-all font-bold flex items-center gap-2">
                                     <Save className="w-4 h-4" /> {editingService ? "Update" : "Add"}
@@ -1115,7 +1170,7 @@ const Admin = () => {
                                 <div key={s.id} className="bg-white/5 border border-white/10 p-4 rounded-xl flex items-center justify-between">
                                     <div><p className="font-semibold">{s.title}</p><p className="text-sm text-gray-400">{s.price_text || "No price set"} • Order #{s.sort_order}</p></div>
                                     <div className="flex gap-2">
-                                        <button onClick={() => { setEditingService(s); setNewService(s); }} className="p-2 bg-white/5 rounded-lg hover:bg-white/10"><Edit2 className="w-4 h-4 text-blue-400" /></button>
+                                        <button onClick={() => { setEditingService(s); setNewService({ title: s.title || "", description: s.description || "", icon: s.icon || "Palette", price_text: s.price_text || "", whatsapp_template: s.whatsapp_template || "", whatsapp_number: s.whatsapp_number || "", sort_order: s.sort_order ?? 0, is_active: s.is_active !== false }); }} className="p-2 bg-white/5 rounded-lg hover:bg-white/10"><Edit2 className="w-4 h-4 text-blue-400" /></button>
                                         <button onClick={() => handleDeleteService(s.id, s.title)} className="p-2 bg-white/5 rounded-lg hover:bg-red-500/20"><Trash2 className="w-4 h-4 text-red-400" /></button>
                                     </div>
                                 </div>
@@ -1150,7 +1205,7 @@ const Admin = () => {
                                 <div key={ex.id} className="bg-white/5 border border-white/10 p-4 rounded-xl flex items-center justify-between">
                                     <div><p className="font-semibold">{ex.year} — {ex.title}</p><p className="text-sm text-gray-400">{ex.company}</p></div>
                                     <div className="flex gap-2">
-                                        <button onClick={() => { setEditingExperience(ex); setNewExperience(ex); }} className="p-2 bg-white/5 rounded-lg hover:bg-white/10"><Edit2 className="w-4 h-4 text-blue-400" /></button>
+                                        <button onClick={() => { setEditingExperience(ex); setNewExperience({ year: ex.year || "", title: ex.title || "", company: ex.company || "", description: ex.description || "", sort_order: ex.sort_order ?? 0 }); }} className="p-2 bg-white/5 rounded-lg hover:bg-white/10"><Edit2 className="w-4 h-4 text-blue-400" /></button>
                                         <button onClick={() => handleDeleteExperience(ex.id, ex.title)} className="p-2 bg-white/5 rounded-lg hover:bg-red-500/20"><Trash2 className="w-4 h-4 text-red-400" /></button>
                                     </div>
                                 </div>
@@ -1227,11 +1282,14 @@ const Admin = () => {
                         </div>
 
                         <div className="space-y-6">
-                            {allGeneralComments.filter(c => !c.parent_id).map(comment => (
+                            {allGeneralComments.filter(c => !c.parent_id).map(comment => {
+                                const safeCommentName = comment.user_name || "Anonymous";
+                                const isCommentCreator = safeCommentName.toLowerCase().trim() === 'doni';
+                                return (
                                 <div key={comment.id} className="bg-white/5 border border-white/10 p-6 rounded-3xl space-y-4">
                                     <div className="flex items-center justify-between border-b border-white/5 pb-4">
                                         <div className="flex items-center gap-3">
-                                            {comment.user_name.toLowerCase().trim() === 'doni' ? (
+                                            {isCommentCreator ? (
                                                 <img src="/Photo.jpg" alt="Creator" className="w-10 h-10 rounded-full object-cover border-2 border-purple-500/50" />
                                             ) : (
                                                 <div className="p-2 bg-indigo-500/20 rounded-xl">
@@ -1240,8 +1298,8 @@ const Admin = () => {
                                             )}
                                             <div>
                                                 <p className="font-bold text-white flex items-center gap-2 text-sm md:text-base">
-                                                    {comment.user_name}
-                                                    {comment.user_name.toLowerCase().trim() === 'doni' && <span className="text-[10px] bg-purple-500/20 text-purple-400 px-2 py-0.5 rounded-full border border-purple-500/30 font-bold tracking-widest uppercase">CREATOR</span>}
+                                                    {safeCommentName}
+                                                    {isCommentCreator && <span className="text-[10px] bg-purple-500/20 text-purple-400 px-2 py-0.5 rounded-full border border-purple-500/30 font-bold tracking-widest uppercase">CREATOR</span>}
                                                 </p>
                                                 <p className="text-xs text-gray-500">{new Date(comment.created_at).toLocaleString()}</p>
                                             </div>
@@ -1275,7 +1333,7 @@ const Admin = () => {
                                             </button>
                                         </div>
                                     </div>
-                                    <p className="text-gray-300 leading-relaxed bg-black/20 p-4 rounded-2xl italic">"{comment.content}"</p>
+                                    <p className="text-gray-300 leading-relaxed bg-black/20 p-4 rounded-2xl italic">&ldquo;{comment.content}&rdquo;</p>
 
                                     {/* Threaded Replies */}
                                     {renderGeneralAdminComments(comment.id)}
@@ -1298,16 +1356,17 @@ const Admin = () => {
                                                         if (!adminReplyContent.trim()) return;
                                                         setIsSubmittingReply(true);
                                                         try {
-                                                            await supabase.from('portfolio_comments').insert([{
+                                                            const { error } = await supabase.from('portfolio_comments').insert([{
                                                                 user_name: "Doni",
                                                                 content: adminReplyContent,
                                                                 parent_id: comment.id
                                                             }]);
+                                                            if (error) throw error;
                                                             toast.success("Reply posted!");
                                                             setAdminReplyContent("");
                                                             setAdminReplyingTo(null);
                                                             fetchExtendedData();
-                                                        } catch (err) { toast.error("Failed to post reply."); }
+                                                        } catch (err) { toast.error(err?.message || "Failed to post reply."); }
                                                         finally { setIsSubmittingReply(false); }
                                                     }}
                                                     className="bg-indigo-500 hover:bg-indigo-600 px-8 py-2 rounded-xl text-sm font-bold transition-all shadow-lg shadow-indigo-500/25"
@@ -1318,7 +1377,8 @@ const Admin = () => {
                                         </div>
                                     )}
                                 </div>
-                            ))}
+                                );
+                            })}
                             {allGeneralComments.length === 0 && (
                                 <div className="text-center py-20 bg-white/5 border border-white/10 rounded-3xl border-dashed">
                                     <MessageSquare className="w-12 h-12 text-gray-600 mx-auto mb-4 opacity-20" />
@@ -1389,7 +1449,7 @@ const Admin = () => {
                                         </div>
                                         <div className="bg-black/20 p-4 rounded-2xl border border-white/5">
                                             <p className="text-xs text-gray-500 uppercase tracking-wider mb-2">Message</p>
-                                            <p className="text-gray-300 text-sm italic line-clamp-2">"{order.message || 'No message provided'}"</p>
+                                            <p className="text-gray-300 text-sm italic line-clamp-2">&ldquo;{order.message || 'No message provided'}&rdquo;</p>
                                         </div>
                                     </div>
                                 </div>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
@@ -37,12 +37,17 @@ const BackgroundEffect = () => (
 
 const WelcomeScreen = ({ onLoadingComplete }) => {
   const [isLoading, setIsLoading] = useState(true);
+  const onCompleteRef = useRef(onLoadingComplete);
+
+  useEffect(() => {
+    onCompleteRef.current = onLoadingComplete;
+  }, [onLoadingComplete]);
 
   useEffect(() => {
     // Check if already shown in this session
     const hasSeenWelcome = sessionStorage.getItem("welcomeSeen");
     if (hasSeenWelcome) {
-      onLoadingComplete?.();
+      onCompleteRef.current?.();
       return;
     }
 
@@ -52,16 +57,20 @@ const WelcomeScreen = ({ onLoadingComplete }) => {
       mirror: false,
     });
 
+    let innerTimer;
     const timer = setTimeout(() => {
       setIsLoading(false);
-      setTimeout(() => {
+      innerTimer = setTimeout(() => {
         sessionStorage.setItem("welcomeSeen", "true");
-        onLoadingComplete?.();
+        onCompleteRef.current?.();
       }, 1000);
     }, 3000);
 
-    return () => clearTimeout(timer);
-  }, [onLoadingComplete]);
+    return () => {
+      clearTimeout(timer);
+      if (innerTimer) clearTimeout(innerTimer);
+    };
+  }, []);
 
   const handleSkip = () => {
     setIsLoading(false);
@@ -154,12 +163,12 @@ const WelcomeScreen = ({ onLoadingComplete }) => {
                 <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold space-y-2 sm:space-y-4">
                   <div className="mb-2 sm:mb-4">
                     <span data-aos="fade-right" data-aos-delay="400" className="inline-block px-2 bg-gradient-to-r from-white via-blue-100 to-purple-200 bg-clip-text text-transparent">
-                      Hi, I'm Doni
+                      Hi, I&apos;m Doni
                     </span>
                   </div>
                   <div className="flex justify-center gap-2 md:gap-3 pb-2">
                     <span data-aos="fade-up" data-aos-delay="800" className="inline-block bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent pb-2">
-                      Let's Create
+                      Let&apos;s Create
                     </span>
                     <span data-aos="fade-up" data-aos-delay="1000" className="inline-block bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent pb-2">
                       Together

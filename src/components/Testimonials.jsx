@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { supabase } from "../supabase";
 import { Star, Quote, ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -22,9 +22,9 @@ const Testimonials = () => {
         setLoading(false);
     };
 
-    const nextSlide = () => {
+    const nextSlide = useCallback(() => {
         setCurrentIndex((prev) => (prev + 1) % testimonials.length);
-    };
+    }, [testimonials.length]);
 
     const prevSlide = () => {
         setCurrentIndex((prev) => (prev - 1 + testimonials.length) % testimonials.length);
@@ -34,7 +34,7 @@ const Testimonials = () => {
         if (testimonials.length <= 1) return;
         const interval = setInterval(nextSlide, 6000);
         return () => clearInterval(interval);
-    }, [testimonials.length]);
+    }, [testimonials.length, nextSlide]);
 
     if (loading) {
         return (
@@ -103,7 +103,7 @@ const Testimonials = () => {
 
                                 {/* Review */}
                                 <p className="text-gray-300 text-base md:text-lg leading-relaxed mb-6 italic">
-                                    "{current.review_text}"
+                                    &ldquo;{current.review_text}&rdquo;
                                 </p>
 
                                 {/* Name */}

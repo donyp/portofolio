@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, memo } from "react"
+import { useState, useEffect, useCallback, useMemo, memo } from "react"
 import { Github, Linkedin, Mail, ExternalLink, Instagram, Sparkles } from "lucide-react"
 import { DotLottieReact } from '@lottiefiles/dotlottie-react'
 import AOS from 'aos'
@@ -13,7 +13,7 @@ const StatusBadge = memo(() => (
       <div className="relative px-3 sm:px-4 py-2 rounded-full bg-black/40 backdrop-blur-xl border border-white/10">
         <span className="bg-gradient-to-r from-[#6366f1] to-[#a855f7] text-transparent bg-clip-text sm:text-sm text-[0.7rem] font-medium flex items-center">
           <Sparkles className="sm:w-4 sm:h-4 w-3 h-3 mr-2 text-blue-400" />
-          Let's Collaborate
+          Let&apos;s Collaborate
         </span>
       </div>
     </div>
@@ -60,8 +60,6 @@ const SocialLink = memo(({ icon: Icon, link }) => (
 const TYPING_SPEED = 100;
 const ERASING_SPEED = 50;
 const PAUSE_DURATION = 2000;
-const WORDS = ["Brand Designer", "Visual Storyteller", "Content Creator"];
-const TECH_STACK = ["Branding", "Design", "Strategy", "Content"];
 const SOCIAL_LINKS = [
   { icon: Linkedin, key: "linkedin_url" },
   { icon: Instagram, key: "instagram_url" },
@@ -74,7 +72,7 @@ const Home = () => {
   const [wordIndex, setWordIndex] = useState(0)
   const [charIndex, setCharIndex] = useState(0)
   const [isLoaded, setIsLoaded] = useState(false)
-  const [isHovering, setIsHovering] = useState(false)
+  const [isHovering] = useState(false)
 
   const [profile, setProfile] = useState({
     full_name: "Creative Portfolio",
@@ -86,7 +84,11 @@ const Home = () => {
   });
   const [techStack, setTechStack] = useState([]);
 
-  const words = profile.typing_words.split(", ").map(w => w.trim());
+  const words = useMemo(() => {
+    const raw = (profile.typing_words || "Creative Designer, Visual Storyteller").trim();
+    const list = raw.split(", ").map(w => w.trim()).filter(Boolean);
+    return list.length > 0 ? list : ["Creative Designer"];
+  }, [profile.typing_words]);
 
   // Optimize AOS initialization
   useEffect(() => {
@@ -129,12 +131,14 @@ const Home = () => {
 
   // Optimize typing effect
   const handleTyping = useCallback(() => {
+    const safeWordIndex = wordIndex % words.length;
+    const currentWord = words[safeWordIndex] || "";
     if (isTyping) {
-      if (charIndex < words[wordIndex].length) {
-        setText(prev => prev + words[wordIndex][charIndex]);
+      if (charIndex < currentWord.length) {
+        setText(prev => prev + currentWord[charIndex]);
         setCharIndex(prev => prev + 1);
       } else {
-        setTimeout(() => setIsTyping(false), PAUSE_DURATION);
+        setIsTyping(false);
       }
     } else {
       if (charIndex > 0) {
@@ -148,12 +152,16 @@ const Home = () => {
   }, [charIndex, isTyping, wordIndex, words]);
 
   useEffect(() => {
-    const timeout = setTimeout(
-      handleTyping,
-      isTyping ? TYPING_SPEED : ERASING_SPEED
-    );
+    const safeWordIndex = wordIndex % words.length;
+    const currentWord = words[safeWordIndex] || "";
+    const delay = isTyping && charIndex >= currentWord.length
+      ? PAUSE_DURATION
+      : isTyping
+        ? TYPING_SPEED
+        : ERASING_SPEED;
+    const timeout = setTimeout(handleTyping, delay);
     return () => clearTimeout(timeout);
-  }, [handleTyping]);
+  }, [handleTyping, isTyping, charIndex, wordIndex, words]);
 
   // Lottie configuration
   const lottieOptions = {
@@ -203,7 +211,7 @@ const Home = () => {
                 <p className="text-base md:text-lg text-gray-400 max-w-xl leading-relaxed font-light"
                   data-aos="fade-up"
                   data-aos-delay="1000">
-                  {profile.role === "Visual Storyteller"
+                  {profile.role === "Visual Storyteller" || !profile.role
                     ? "Crafting meaningful visuals and strategic content that help brands stand out, connect with their audience, and leave a lasting impression."
                     : `Specializing in ${profile.role.toLowerCase()} and strategic branding to elevate your digital presence.`}
                 </p>

@@ -1,9 +1,7 @@
 import { useEffect } from "react";
 import {
   Linkedin,
-  Github,
   Instagram,
-  Youtube,
   ExternalLink,
 } from "lucide-react";
 import AOS from "aos";

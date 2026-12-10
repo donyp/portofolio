@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
 const InputField = ({ field, label, icon: Icon, formData, handleChange }) => {
   const [isFocused, setIsFocused] = useState(false);
@@ -52,26 +52,29 @@ const InputField = ({ field, label, icon: Icon, formData, handleChange }) => {
     );
   };
 
+  const isActive = isFocused || Boolean(formData[field]);
+
   return (
     <div className="relative w-full group">
+      {/* Input or Textarea (placed before label so CSS peer works) */}
+      {renderInputContent()}
+
       {/* Icon and Label */}
-      <div className="absolute left-4 top-4 flex items-center space-x-2 text-gray-400 transition-colors group-hover:text-[#6366f1]">
+      <div className="pointer-events-none absolute left-4 top-4 flex items-center space-x-2 text-gray-400 transition-colors group-hover:text-[#6366f1]">
         <Icon className="w-5 h-5" />
         <label
           htmlFor={field}
           className={`
-            absolute left-12 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm transition-all duration-300 
-            peer-placeholder-shown:top-1/2 peer-placeholder-shown:translate-y-0 
-            peer-placeholder-shown:text-gray-500 peer-placeholder-shown:text-base 
-            peer-focus:top-2 peer-focus:translate-y-0 peer-focus:text-[#6366f1] peer-focus:text-sm
+            absolute left-8 transition-all duration-300 pointer-events-none
+            ${isActive
+              ? "-top-2 text-xs text-[#6366f1]"
+              : "top-0.5 text-sm text-gray-400"
+            }
           `}
         >
           {label}
         </label>
       </div>
-
-      {/* Input or Textarea */}
-      {renderInputContent()}
 
       {/* Focus/Hover Border Effect */}
       <div

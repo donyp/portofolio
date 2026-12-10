@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import toast from "react-hot-toast";
 import { Link } from 'react-router-dom';
 import { ArrowRight, Heart, Eye, Star } from 'lucide-react';
 import { supabase } from '../supabase';
 
-const CardProject = ({ Img, Title, Description, Link: ProjectLink, id, likes = 0, views = 0, video_url = null, average_rating = 0 }) => {
+const CardProject = ({ Img, Title, Description, id, likes = 0, views = 0, video_url = null, average_rating = 0 }) => {
   const [likeCount, setLikeCount] = useState(likes);
   const [isLiked, setIsLiked] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -46,7 +46,7 @@ const CardProject = ({ Img, Title, Description, Link: ProjectLink, id, likes = 0
   const handleDetails = (e) => {
     if (!id) {
       e.preventDefault();
-      toast.info("Detail proyek tidak tersedia");
+      toast("Detail proyek tidak tersedia");
     }
   };
 

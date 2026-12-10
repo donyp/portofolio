@@ -1,10 +1,9 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
-  ArrowLeft, Github, Code2, Star,
+  ArrowLeft, Code2, Star,
   ChevronRight, Layout, Globe, Package, Cpu, Code, Heart, Stars, Eye
 } from "lucide-react";
-import Swal from 'sweetalert2';
 import { supabase } from "../supabase";
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 
@@ -35,20 +34,6 @@ const TechBadge = ({ tech }) => {
   );
 };
 
-const FeatureItem = ({ feature }) => {
-  return (
-    <li className="group flex items-start space-x-3 p-2.5 md:p-3.5 rounded-xl hover:bg-white/5 transition-all duration-300 border border-transparent hover:border-white/10">
-      <div className="relative mt-2">
-        <div className="absolute -inset-1 bg-gradient-to-r from-blue-600/20 to-purple-600/20 rounded-full blur group-hover:opacity-100 opacity-0 transition-opacity duration-300" />
-        <div className="relative w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-gradient-to-r from-blue-400 to-purple-400 group-hover:scale-125 transition-transform duration-300" />
-      </div>
-      <span className="text-sm md:text-base text-gray-300 group-hover:text-white transition-colors">
-        {feature}
-      </span>
-    </li>
-  );
-};
-
 const ProjectStats = ({ project }) => {
   const techStack = project?.TechStack || [];
 
@@ -73,19 +58,19 @@ const ProjectStats = ({ project }) => {
 
 import toast from "react-hot-toast";
 
-const handleGithubClick = (githubLink) => {
-  if (githubLink === 'Private') {
-    toast.info("Maaf, source code untuk proyek ini bersifat privat.");
-    return false;
+const safeJsonParse = (value, fallback) => {
+  try {
+    return value ? JSON.parse(value) : fallback;
+  } catch {
+    return fallback;
   }
-  return true;
 };
 
 const ProjectDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [project, setProject] = useState(null);
-  const [isImageLoaded, setIsImageLoaded] = useState(false);
+  const [, setIsImageLoaded] = useState(false);
   const [likes, setLikes] = useState(0);
   const [isLiked, setIsLiked] = useState(false);
   const [views, setViews] = useState(0);
@@ -99,14 +84,14 @@ const ProjectDetails = () => {
     window.scrollTo(0, 0);
     const fetchProjectData = async () => {
       // Try to get from localStorage first
-      const storedProjects = JSON.parse(localStorage.getItem("projects")) || [];
+      const storedProjects = safeJsonParse(localStorage.getItem("projects"), []);
       const currentIndex = storedProjects.findIndex((p) => String(p.id) === id);
       let selectedProject = storedProjects[currentIndex];
 
       // FALLBACK: Fetch from Supabase if not found in local cache
       if (!selectedProject) {
         try {
-          const { data, error } = await supabase.from("projects").select("*").eq("id", id).single();
+          const { data } = await supabase.from("projects").select("*").eq("id", id).single();
           if (data) selectedProject = data;
         } catch (err) {
           console.error("Supabase fallback fetch error:", err);
@@ -128,13 +113,13 @@ const ProjectDetails = () => {
         setAvgRating(enhancedProject.average_rating || 0);
         setTotalRatings(enhancedProject.total_ratings || 0);
 
-        const likedProjects = JSON.parse(localStorage.getItem('likedProjects') || '[]');
+        const likedProjects = safeJsonParse(localStorage.getItem('likedProjects'), []);
         if (likedProjects.includes(enhancedProject.id)) {
           setIsLiked(true);
         }
 
         // Check if user already rated
-        const ratedProjects = JSON.parse(localStorage.getItem('ratedProjects') || '{}');
+        const ratedProjects = safeJsonParse(localStorage.getItem('ratedProjects'), {});
         if (ratedProjects[enhancedProject.id]) {
           setUserRating(ratedProjects[enhancedProject.id]);
         }
@@ -147,7 +132,7 @@ const ProjectDetails = () => {
 
         // Views logic
         const handleView = async () => {
-          const viewedProjects = JSON.parse(localStorage.getItem('viewedProjects') || '[]');
+          const viewedProjects = safeJsonParse(localStorage.getItem('viewedProjects'), []);
           let currentViews = enhancedProject.views || 0;
 
           if (!viewedProjects.includes(enhancedProject.id)) {
@@ -155,7 +140,7 @@ const ProjectDetails = () => {
             localStorage.setItem('viewedProjects', JSON.stringify([...viewedProjects, enhancedProject.id]));
 
             // Update cache safely
-            const cachedProjects = JSON.parse(localStorage.getItem('projects') || '[]');
+            const cachedProjects = safeJsonParse(localStorage.getItem('projects'), []);
             if (cachedProjects.length > 0) {
               const updatedProjects = cachedProjects.map(p =>
                 p.id === enhancedProject.id ? { ...p, views: currentViews } : p
@@ -175,9 +160,8 @@ const ProjectDetails = () => {
   }, [id]);
 
   const handleRating = async (rating) => {
-    console.log("Handle Rating trigged with:", rating);
     if (userRating > 0) {
-      toast.info("Terimakasih! Kakak sudah memberikan rating sebelumnya.");
+      toast("Terimakasih! Kakak sudah memberikan rating sebelumnya.");
       return;
     }
 
@@ -189,7 +173,7 @@ const ProjectDetails = () => {
       setTotalRatings(newTotalRatings);
       setUserRating(rating);
 
-      const ratedProjects = JSON.parse(localStorage.getItem('ratedProjects') || '{}');
+      const ratedProjects = safeJsonParse(localStorage.getItem('ratedProjects'), {});
       ratedProjects[project.id] = rating;
       localStorage.setItem('ratedProjects', JSON.stringify(ratedProjects));
 
@@ -258,7 +242,7 @@ const ProjectDetails = () => {
           <div className="absolute top-0 -right-4 w-72 md:w-96 h-72 md:h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-2000" />
           <div className="absolute -bottom-8 left-20 w-72 md:w-96 h-72 md:h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-4000" />
         </div>
-        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-[0.02]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#4f4f4f10_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f10_1px,transparent_1px)] bg-[size:24px_24px]" />
       </div>
 
       <div className="relative" key={id}>
@@ -466,68 +450,6 @@ const ProjectDetails = () => {
         </div>
       </div>
 
-      <style jsx>{`
-        @keyframes blob {
-          0% {
-            transform: translate(0px, 0px) scale(1);
-          }
-          33% {
-            transform: translate(30px, -50px) scale(1.1);
-          }
-          66% {
-            transform: translate(-20px, 20px) scale(0.9);
-          }
-          100% {
-            transform: translate(0px, 0px) scale(1);
-          }
-        }
-        .animate-blob {
-          animation: blob 10s infinite;
-        }
-        .animation-delay-2000 {
-          animation-delay: 2s;
-        }
-        .animation-delay-4000 {
-          animation-delay: 4s;
-        }
-        .animate-fadeIn {
-          animation: fadeIn 0.7s ease-out;
-        }
-        .animate-slideInLeft {
-          animation: slideInLeft 0.7s ease-out;
-        }
-        .animate-slideInRight {
-          animation: slideInRight 0.7s ease-out;
-        }
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-          }
-          to {
-            opacity: 1;
-          }
-        }
-        @keyframes slideInLeft {
-          from {
-            opacity: 0;
-            transform: translateX(-30px);
-          }
-          to {
-            opacity: 1;
-            transform: translateX(0);
-          }
-        }
-        @keyframes slideInRight {
-          from {
-            opacity: 0;
-            transform: translateX(30px);
-          }
-          to {
-            opacity: 1;
-            transform: translateX(0);
-          }
-        }
-      `}</style>
     </div>
   );
 };

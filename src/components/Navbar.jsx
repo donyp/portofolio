@@ -1,6 +1,14 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X } from "lucide-react";
+
+const NAV_ITEMS = [
+    { href: "/", label: "Home", type: "section" },
+    { href: "#About", label: "About", type: "section" },
+    { href: "#Portofolio", label: "Works", type: "section" },
+    { href: "/services", label: "Services", type: "route" },
+    { href: "#Contact", label: "Contact", type: "section" },
+];
 
 const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -9,14 +17,7 @@ const Navbar = () => {
     const [scrollProgress, setScrollProgress] = useState(0);
     const location = useLocation();
     const navigate = useNavigate();
-
-    const navItems = [
-        { href: "/", label: "Home", type: "section" },
-        { href: "#About", label: "About", type: "section" },
-        { href: "#Portofolio", label: "Works", type: "section" },
-        { href: "/services", label: "Services", type: "route" },
-        { href: "#Contact", label: "Contact", type: "section" },
-    ];
+    const navItems = NAV_ITEMS;
 
     useEffect(() => {
         const handleScroll = () => {
@@ -27,7 +28,7 @@ const Navbar = () => {
             const totalScroll = document.documentElement.scrollHeight - document.documentElement.clientHeight;
             setScrollProgress(totalScroll > 0 ? (currentPosition / totalScroll) * 100 : 0);
 
-            const sections = navItems
+            const sections = NAV_ITEMS
                 .filter(item => item.type === "section" && item.href.startsWith("#"))
                 .map(item => {
                     const section = document.querySelector(item.href);
@@ -62,6 +63,9 @@ const Navbar = () => {
         } else {
             document.body.style.overflow = 'unset';
         }
+        return () => {
+            document.body.style.overflow = 'unset';
+        };
     }, [isOpen]);
 
     const scrollToSection = (e, href) => {
@@ -124,11 +128,7 @@ const Navbar = () => {
                     <div className="flex-shrink-0">
                         <a
                             href="/"
-                            onClick={(e) => {
-                                e.preventDefault();
-                                window.scrollTo({ top: 0, behavior: "smooth" });
-                                setIsOpen(false);
-                            }}
+                            onClick={(e) => scrollToSection(e, "/")}
                             className="text-xl font-bold bg-gradient-to-r from-[#a855f7] to-[#6366f1] bg-clip-text text-transparent"
                         >
                             DS.
@@ -221,11 +221,7 @@ const Navbar = () => {
                     <div className="flex items-center justify-between p-5 border-b border-white/10">
                         <a
                             href="/"
-                            onClick={(e) => {
-                                e.preventDefault();
-                                setIsOpen(false);
-                                window.scrollTo({ top: 0, behavior: "smooth" });
-                            }}
+                            onClick={(e) => scrollToSection(e, "/")}
                             className="text-xl font-bold bg-gradient-to-r from-[#a855f7] to-[#6366f1] bg-clip-text text-transparent"
                         >
                             DS.

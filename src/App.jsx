@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Link, useLocation, Outlet } from "react-router-dom";
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import "./index.css";
 import Home from "./Pages/Home";
 import About from "./Pages/About";
@@ -7,15 +7,15 @@ import AnimatedBackground from "./components/Background";
 import Navbar from "./components/Navbar";
 import Portofolio from "./Pages/Portofolio";
 import ContactPage from "./Pages/Contact";
-import ProjectDetails from "./components/ProjectDetail";
 import WelcomeScreen from "./Pages/WelcomeScreen";
 import { AnimatePresence, motion } from 'framer-motion';
-import NotFoundPage from "./Pages/404";
-
-import Admin from "./Pages/Admin";
-import Services from "./Pages/Services";
 import Testimonials from "./components/Testimonials";
 import { supabase } from "./supabase";
+
+const ProjectDetails = lazy(() => import("./components/ProjectDetail"));
+const Services = lazy(() => import("./Pages/Services"));
+const Admin = lazy(() => import("./Pages/Admin"));
+const NotFoundPage = lazy(() => import("./Pages/404"));
 
 // Page transition wrapper
 const PageTransition = ({ children }) => (
@@ -90,7 +90,7 @@ const usePageViewTracker = () => {
           visitor_id: visitorId,
           device_type: deviceType
         });
-      } catch (err) {
+      } catch {
         // Silently fail
       }
     };
@@ -120,6 +120,7 @@ function App() {
   const [showWelcome, setShowWelcome] = useState(() => {
     return window.location.pathname === "/";
   });
+  const handleWelcomeComplete = useCallback(() => setShowWelcome(false), []);
 
   useEffect(() => {
     const fetchSEO = async () => {
@@ -161,15 +162,17 @@ function App() {
         }}
       />
       <PageViewTracker />
-      <Routes>
-        <Route element={<Layout showWelcome={showWelcome} setShowWelcome={() => setShowWelcome(false)} />}>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/project/:id" element={<ProjectDetails />} />
-          <Route path="/services" element={<Services />} />
-        </Route>
-        <Route path="/admin" element={<Admin />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+      <Suspense fallback={<div className="min-h-screen bg-[#030014]" />}>
+        <Routes>
+          <Route element={<Layout showWelcome={showWelcome} setShowWelcome={handleWelcomeComplete} />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/project/:id" element={<ProjectDetails />} />
+            <Route path="/services" element={<Services />} />
+          </Route>
+          <Route path="/admin" element={<Admin />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

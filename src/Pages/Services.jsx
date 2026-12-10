@@ -128,14 +128,17 @@ const Services = () => {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {services.map((service, index) => {
+                    {services.map((service) => {
                         const IconComponent = iconMap[service.icon] || Palette;
                         return (
                             <div key={service.id} className="group relative bg-white/5 border border-white/10 rounded-2xl p-8 backdrop-blur-xl hover:border-purple-500/30 transition-all duration-500">
                                 <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-purple-500/20 to-blue-500/20 border border-white/10 flex items-center justify-center mb-6">
                                     <IconComponent className="w-7 h-7 text-purple-400" />
                                 </div>
-                                <h3 className="text-xl font-bold text-white mb-3">{service.title}</h3>
+                                <h3 className="text-xl font-bold text-white mb-2">{service.title}</h3>
+                                {service.price_text && (
+                                    <p className="text-sm font-semibold text-purple-300 mb-3">{service.price_text}</p>
+                                )}
                                 <p className="text-gray-400 text-sm leading-relaxed mb-6">{service.description}</p>
                                 <button
                                     onClick={() => handleOrder(service)}

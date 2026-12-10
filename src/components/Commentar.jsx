@@ -1,19 +1,21 @@
-import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
+import { useState, useEffect, useRef, useCallback, memo } from 'react';
 import toast from "react-hot-toast";
-import { MessageCircle, UserCircle2, Loader2, AlertCircle, Send, ImagePlus, X, Pin } from 'lucide-react';
+import { MessageCircle, UserCircle2, Loader2, AlertCircle, Send, X, Pin } from 'lucide-react';
 import AOS from "aos";
 import "aos/dist/aos.css";
 import { supabase } from '../supabase';
 
 
-const Comment = memo(({ comment, formatDate, index, isPinned = false, onReply, isReply = false, replyToName }) => {
-    const profileSrc = comment.user_name === 'Doni' ? '/Photo.jpg' : comment.profile_image;
+const Comment = memo(({ comment, formatDate, isPinned = false, onReply, isReply = false, replyToName }) => {
+    const safeUserName = comment.user_name || 'Anonymous';
+    const isCreator = safeUserName.toLowerCase() === 'doni';
+    const profileSrc = isCreator ? '/Photo.jpg' : comment.profile_image;
 
     return (
         <div
             className={`px-4 pt-4 pb-2 rounded-xl border transition-all group hover:shadow-lg hover:-translate-y-0.5 ${isPinned
                 ? 'bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border-indigo-500/30 hover:bg-gradient-to-r hover:from-indigo-500/15 hover:to-purple-500/15'
-                : comment.user_name.toLowerCase() === 'doni'
+                : isCreator
                     ? 'bg-white/5 border-purple-500/50 shadow-[0_0_15px_rgba(168,85,247,0.15)] hover:bg-white/10'
                     : 'bg-white/5 border-white/10 hover:bg-white/10'
                 } ${isReply ? 'ml-8 sm:ml-12 mt-2' : ''}`}
@@ -28,8 +30,8 @@ const Comment = memo(({ comment, formatDate, index, isPinned = false, onReply, i
                 {profileSrc ? (
                     <img
                         src={profileSrc}
-                        alt={`${comment.user_name}'s profile`}
-                        className={`w-10 h-10 rounded-full object-cover border-2 flex-shrink-0  ${isPinned || comment.user_name.toLowerCase() === 'doni' ? 'border-purple-500/50' : 'border-indigo-500/30'
+                        alt={`${safeUserName}'s profile`}
+                        className={`w-10 h-10 rounded-full object-cover border-2 flex-shrink-0  ${isPinned || isCreator ? 'border-purple-500/50' : 'border-indigo-500/30'
                             }`}
                         loading="lazy"
                     />
@@ -44,9 +46,9 @@ const Comment = memo(({ comment, formatDate, index, isPinned = false, onReply, i
                         <div className="flex items-center gap-2 flex-wrap">
                             <h4 className={`font-medium truncate ${isPinned ? 'text-indigo-200' : 'text-white'
                                 }`}>
-                                {comment.user_name}
+                                {safeUserName}
                             </h4>
-                            {(isPinned || comment.user_name.toLowerCase() === 'doni') && (
+                            {(isPinned || isCreator) && (
                                 <span className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold tracking-wider uppercase">
                                     Creator
                                 </span>
@@ -80,12 +82,42 @@ const Comment = memo(({ comment, formatDate, index, isPinned = false, onReply, i
     );
 });
 
-const CommentForm = memo(({ onSubmit, isSubmitting, error, placeholder = "Write your message here...", buttonText = "Post Comment", onCancel, showNameInput = true, initialName = "" }) => {
+const CommentForm = memo(({ onSubmit, isSubmitting, placeholder = "Write your message here...", buttonText = "Post Comment", onCancel, showNameInput = true, initialName = "" }) => {
     const [newComment, setNewComment] = useState('');
     const [userName, setUserName] = useState(initialName);
+    const [isAdmin, setIsAdmin] = useState(false);
     const textareaRef = useRef(null);
 
-    const isAdmin = sessionStorage.getItem('admin_auth') === 'true';
+    useEffect(() => {
+        let active = true;
+        const checkAdminSession = async () => {
+            try {
+                const { data: { session } } = await supabase.auth.getSession();
+                if (!session) {
+                    if (active) setIsAdmin(false);
+                    return;
+                }
+                const { data: rpcAdmin, error: rpcError } = await supabase.rpc('is_admin');
+                const verified = !rpcError && rpcAdmin === true;
+                if (active) setIsAdmin(verified);
+            } catch {
+                if (active) setIsAdmin(false);
+            }
+        };
+        checkAdminSession();
+
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+            if (!session) {
+                setIsAdmin(false);
+            } else {
+                checkAdminSession();
+            }
+        });
+        return () => {
+            active = false;
+            subscription?.unsubscribe();
+        };
+    }, []);
 
     useEffect(() => {
         if (isAdmin) setUserName("Doni");
@@ -454,22 +486,6 @@ const Komentar = () => {
                     })()}
                 </div>
             </div>
-            <style jsx>{`
-                .custom-scrollbar::-webkit-scrollbar {
-                    width: 6px;
-                }
-                .custom-scrollbar::-webkit-scrollbar-track {
-                    background: rgba(255, 255, 255, 0.05);
-                    border-radius: 6px;
-                }
-                .custom-scrollbar::-webkit-scrollbar-thumb {
-                    background: rgba(99, 102, 241, 0.5);
-                    border-radius: 6px;
-                }
-                .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-                    background: rgba(99, 102, 241, 0.7);
-                }
-            `}</style>
         </div>
     );
 };
