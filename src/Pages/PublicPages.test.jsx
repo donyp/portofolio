@@ -30,11 +30,11 @@ describe('Public pages & ErrorBoundary', () => {
     expect(screen.getAllByText(/Projects/i).length).toBeGreaterThan(0)
   })
 
-  it('renders Contact page with comments and quick contact links', () => {
+  it('renders Contact page with comments and social links', () => {
     render(<ContactPage />)
     expect(screen.getByText(/Connect With Me/i)).toBeInTheDocument()
-    expect(screen.getByText(/WhatsApp/i)).toBeInTheDocument()
-    expect(screen.getByText(/Email/i)).toBeInTheDocument()
+    expect(screen.getByText(/LinkedIn/i)).toBeInTheDocument()
+    expect(screen.getByText(/Instagram/i)).toBeInTheDocument()
   })
 
   it('renders 404 page without crashing', () => {

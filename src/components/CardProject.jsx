@@ -64,30 +64,32 @@ const CardProject = ({ Img, Title, Description, id, likes = 0, views = 0, video_
 
   return (
     <div className="group relative w-full" onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}>
-      <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-slate-900/90 to-slate-800/90 backdrop-blur-lg border border-white/10 shadow-2xl transition-all duration-300 hover:shadow-purple-500/20">
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-purple-500/10 to-pink-500/10 opacity-50 group-hover:opacity-70 transition-opacity duration-300"></div>
-
+      <div className="relative overflow-hidden rounded-xl bg-[#0b0a1c] border border-white/15 hover:border-indigo-400/50 transition-colors duration-200">
         <div className="relative p-5 z-10">
           {/* Image / Video */}
-          <div className="relative overflow-hidden rounded-lg aspect-video">
+          <div className="relative overflow-hidden rounded-lg aspect-video bg-white/5">
             {video_url && isHovered ? (
               <video
                 src={video_url}
+                width={640}
+                height={360}
                 autoPlay
                 loop
                 muted
                 playsInline
-                className="w-full h-full object-cover transition-transform duration-500 scale-105"
+                className="w-full h-full object-cover"
               />
             ) : Img && !imgError ? (
               <img
                 src={Img}
-                alt={Title}
+                alt={Title || "Project preview"}
+                width={640}
+                height={360}
                 onError={() => setImgError(true)}
-                className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
+                className="w-full h-full object-cover"
               />
             ) : (
-              <div className="w-full h-full bg-white/5 flex items-center justify-center text-gray-500 text-xs">
+              <div className="w-full h-full bg-white/5 flex items-center justify-center text-slate-300 text-xs">
                 No preview available
               </div>
             )}
@@ -95,58 +97,54 @@ const CardProject = ({ Img, Title, Description, id, likes = 0, views = 0, video_
 
           {/* Title & Description */}
           <div className="mt-4 space-y-3">
-            <h3 className="text-xl font-semibold bg-gradient-to-r from-blue-200 via-purple-200 to-pink-200 bg-clip-text text-transparent">
+            <h3 className="text-xl font-semibold text-white">
               {Title}
             </h3>
 
-            <p className="text-gray-300/80 text-sm leading-relaxed line-clamp-2">
+            <p className="text-slate-300 text-sm leading-relaxed line-clamp-2">
               {Description}
             </p>
 
-            {/* Footer: Live Demo | Stats | Details */}
-            <div className="pt-4 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-4">
-                {/* Metrics */}
-                <div className="flex items-center gap-2.5 text-gray-400">
-                  {average_rating > 0 && (
-                    <div className="flex items-center gap-1">
-                      <Star className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" />
-                      <span className="text-xs font-medium">{average_rating}</span>
-                    </div>
-                  )}
+            {/* Footer: Metrics | Details */}
+            <div className="pt-3 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-3 text-slate-300">
+                {average_rating > 0 && (
                   <div className="flex items-center gap-1">
-                    <Eye className="w-3.5 h-3.5 text-blue-400" />
-                    <span className="text-xs font-medium">{formatNumber(views)}</span>
+                    <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" aria-hidden="true" />
+                    <span className="text-xs font-medium">{average_rating}</span>
                   </div>
-                  <button
-                    onClick={handleLike}
-                    disabled={isLiked}
-                    className={`flex items-center gap-1 transition-colors ${isLiked ? 'text-pink-500' : 'text-gray-400 hover:text-pink-500'}`}
-                  >
-                    <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-current' : ''}`} />
-                    <span className="text-xs font-medium">{formatNumber(likeCount)}</span>
-                  </button>
-                </div>
-
-                {/* Details Button */}
-                {id ? (
-                  <Link
-                    to={`/project/${id}`}
-                    onClick={handleDetails}
-                    className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/90 transition-all duration-200 border border-white/10 hover:border-purple-500/30 shrink-0"
-                  >
-                    <span className="text-sm font-medium">Details</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                ) : (
-                  <span className="text-gray-500 text-sm">Details Not Available</span>
                 )}
+                <div className="flex items-center gap-1">
+                  <Eye className="w-4 h-4 text-indigo-300" aria-hidden="true" />
+                  <span className="text-xs font-medium">{formatNumber(views)}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLike}
+                  disabled={isLiked}
+                  aria-label={isLiked ? "Project liked" : "Like project"}
+                  className={`min-w-[44px] min-h-[44px] inline-flex items-center justify-center gap-1 rounded-lg transition-colors ${isLiked ? 'text-pink-400' : 'text-slate-300 hover:text-pink-400'}`}
+                >
+                  <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} aria-hidden="true" />
+                  <span className="text-xs font-medium">{formatNumber(likeCount)}</span>
+                </button>
               </div>
+
+              {id ? (
+                <Link
+                  to={`/project/${id}`}
+                  onClick={handleDetails}
+                  className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg bg-white/5 hover:bg-indigo-600 text-white transition-colors duration-200 border border-white/15 shrink-0"
+                >
+                  <span className="text-sm font-medium">Details</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+              ) : (
+                <span className="text-slate-300 text-sm">Details Not Available</span>
+              )}
             </div>
           </div>
         </div>
-
-        <div className="absolute inset-0 border border-white/0 group-hover:border-purple-500/50 rounded-xl transition-colors duration-300 -z-50"></div>
       </div>
     </div>
   );

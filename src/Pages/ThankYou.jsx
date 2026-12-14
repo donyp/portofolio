@@ -3,25 +3,25 @@ import { Link } from "react-router-dom";
 
 const ThankYouPage = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="text-center">
+    <main className="min-h-screen bg-[#030014] flex items-center justify-center px-4">
+      <div className="text-center max-w-md">
         <div className="flex justify-center mb-6">
-          <CheckCircle className="w-16 h-16 text-[#6366f1]" />
+          <CheckCircle className="w-14 h-14 text-indigo-400" aria-hidden="true" />
         </div>
-        <h1 className="text-4xl md:text-5xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-[#6366f1] to-[#a855f7]">
-          Thank You!
+        <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">
+          Thank You
         </h1>
-        <p className="text-gray-400 text-lg mb-8">
-          Your message has been received. I&apos;ll get back to you as soon as possible.
+        <p className="text-slate-300 text-base sm:text-lg mb-8">
+          Your message has been received.
         </p>
         <Link
           to="/"
-          className="inline-flex items-center justify-center px-8 py-3 bg-gradient-to-r from-[#6366f1] to-[#a855f7] text-white rounded-xl font-semibold transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:shadow-[#6366f1]/20 active:scale-[0.98]"
+          className="inline-flex items-center justify-center min-h-[44px] px-8 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-semibold transition-colors duration-200"
         >
           Back to Home
         </Link>
       </div>
-    </div>
+    </main>
   );
 };
 

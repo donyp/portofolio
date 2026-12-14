@@ -3,6 +3,28 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+	a[href],
+	button:not(:disabled),
+	summary,
+	select:not(:disabled),
+	label[for],
+	[role="button"]:not([aria-disabled="true"]),
+	[role="tab"] {
+		cursor: pointer;
+	}
+
+	:disabled,
+	[aria-disabled="true"] {
+		cursor: not-allowed;
+	}
+
+	:focus-visible {
+		outline: 2px solid #818cf8;
+		outline-offset: 2px;
+	}
+}
+
 * {
 	margin: 0;
 	padding: 0;
@@ -198,19 +220,6 @@ img {
 	cursor: default;
   } */
 
-@keyframes float {
-	0%, 100% {
-		transform: translateY(0px);
-	}
-	50% {
-		transform: translateY(-10px);
-	}
-}
-
-.animate-float {
-	animation: float 6s ease-in-out infinite;
-}
-
 @keyframes fadeIn {
 	from { opacity: 0; }
 	to { opacity: 1; }
@@ -275,7 +284,6 @@ img {
 	}
 
 	.animate-blob,
-	.animate-float,
 	.animate-fadeIn,
 	.animate-slideInLeft,
 	.animate-slideInRight {

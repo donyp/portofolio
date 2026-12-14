@@ -553,7 +553,7 @@ const Admin = () => {
                 <div className="md:hidden mb-8 space-y-4">
                     <div className="flex items-center justify-between">
                         <span className="font-bold text-xl tracking-tight">Admin CMS</span>
-                        <button onClick={async () => { await supabase.auth.signOut(); window.location.href = "/"; }} className="p-2 bg-white/5 rounded-lg"><X className="w-5 h-5 text-gray-400" /></button>
+                        <button type="button" aria-label="Logout" onClick={async () => { await supabase.auth.signOut(); window.location.href = "/"; }} className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 bg-white/5 rounded-lg"><X className="w-5 h-5 text-slate-300" aria-hidden="true" /></button>
                     </div>
 
                     {/* Horizontal Scrolling Tabs for Mobile */}
@@ -712,14 +712,16 @@ const Admin = () => {
                             {projects.map(project => (
                                 <div key={project.id} className="bg-white/5 border border-white/10 p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                     <div className="flex items-center gap-4 overflow-hidden">
-                                        <img src={project.Img} alt="" className="w-12 h-12 rounded-lg object-cover bg-white/10 shrink-0" />
+                                        <img src={project.Img} alt={project.Title || "Project thumbnail"} width={48} height={48} className="w-12 h-12 rounded-lg object-cover bg-white/10 shrink-0" />
                                         <div className="min-w-0">
                                             <h4 className="font-bold truncate">{project.Title}</h4>
-                                            <span className="text-xs text-indigo-400">{project.category}</span>
+                                            <span className="text-xs text-indigo-300">{project.category}</span>
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <button
+                                            type="button"
+                                            aria-label={`Edit ${project.Title || "project"}`}
                                             onClick={() => {
                                                 setEditingProject(project);
                                                 setNewProject({
@@ -734,15 +736,17 @@ const Admin = () => {
                                                 setIsEditingProject(true);
                                                 window.scrollTo(0, 0);
                                             }}
-                                            className="p-2 text-gray-500 hover:text-indigo-400 transition-colors"
+                                            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 text-slate-300 hover:text-indigo-300 transition-colors rounded-lg hover:bg-white/5"
                                         >
-                                            <Edit2 className="w-5 h-5" />
+                                            <Edit2 className="w-5 h-5" aria-hidden="true" />
                                         </button>
                                         <button
+                                            type="button"
+                                            aria-label={`Delete ${project.Title || "project"}`}
                                             onClick={() => handleDeleteProject(project.id)}
-                                            className="p-2 text-gray-500 hover:text-red-400 transition-colors"
+                                            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 text-slate-300 hover:text-red-400 transition-colors rounded-lg hover:bg-white/5"
                                         >
-                                            <Trash2 className="w-5 h-5" />
+                                            <Trash2 className="w-5 h-5" aria-hidden="true" />
                                         </button>
                                     </div>
                                 </div>
@@ -761,6 +765,8 @@ const Admin = () => {
                                         <Code2 className="w-5 h-5 text-indigo-400" /> Tech Stack
                                     </h2>
                                     <button
+                                        type="button"
+                                        aria-label="Add skill"
                                         onClick={async () => {
                                             const { value: formValues } = await Swal.fire({
                                                 title: 'Add Skill',
@@ -777,16 +783,16 @@ const Admin = () => {
                                             });
                                             if (formValues) handleCreateTechStack(formValues[0], formValues[1]);
                                         }}
-                                        className="p-2 bg-indigo-500/10 text-indigo-400 rounded-lg"
+                                        className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 bg-indigo-500/15 text-indigo-300 rounded-lg hover:bg-indigo-500/25"
                                     >
-                                        <Plus className="w-4 h-4" />
+                                        <Plus className="w-4 h-4" aria-hidden="true" />
                                     </button>
                                 </div>
                                 <div className="grid grid-cols-2 gap-3">
                                     {techStacks.map(skill => (
                                         <div key={skill.id} className="bg-white/5 border border-white/10 p-3 rounded-xl flex items-center justify-between">
                                             <span className="text-sm">{skill.name || skill.language}</span>
-                                            <button onClick={() => handleDeleteTechStack(skill.id)} className="text-gray-500 hover:text-red-400"><Trash2 className="w-4 h-4" /></button>
+                                            <button type="button" aria-label={`Delete ${skill.name || skill.language || "skill"}`} onClick={() => handleDeleteTechStack(skill.id)} className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-300 hover:text-red-400"><Trash2 className="w-4 h-4" aria-hidden="true" /></button>
                                         </div>
                                     ))}
                                 </div>
@@ -796,9 +802,11 @@ const Admin = () => {
                             <div className="space-y-6">
                                 <div className="flex items-center justify-between">
                                     <h2 className="text-xl font-bold flex items-center gap-2">
-                                        <Award className="w-5 h-5 text-purple-400" /> Certificates
+                                        <Award className="w-5 h-5 text-indigo-400" aria-hidden="true" /> Certificates
                                     </h2>
                                     <button
+                                        type="button"
+                                        aria-label="Add certificate"
                                         onClick={async () => {
                                             const { value: url } = await Swal.fire({
                                                 title: 'Add Certificate',
@@ -809,19 +817,19 @@ const Admin = () => {
                                             });
                                             if (url) handleCreateCertificate(url);
                                         }}
-                                        className="p-2 bg-purple-500/10 text-purple-400 rounded-lg"
+                                        className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 bg-indigo-500/15 text-indigo-300 rounded-lg hover:bg-indigo-500/25"
                                     >
-                                        <Plus className="w-4 h-4" />
+                                        <Plus className="w-4 h-4" aria-hidden="true" />
                                     </button>
                                 </div>
                                 <div className="grid grid-cols-1 gap-3">
                                     {certificates.map(cert => (
                                         <div key={cert.id} className="bg-white/5 border border-white/10 p-3 rounded-xl flex items-center justify-between">
                                             <div className="flex items-center gap-3">
-                                                <img src={cert.Img} alt="" className="w-10 h-10 rounded bg-white/10 object-cover" />
-                                                <span className="text-xs text-gray-400 truncate max-w-[150px]">{cert.Img}</span>
+                                                <img src={cert.Img} alt="Certificate thumbnail" width={40} height={40} className="w-10 h-10 rounded bg-white/10 object-cover" />
+                                                <span className="text-xs text-slate-300 truncate max-w-[150px]">{cert.Img}</span>
                                             </div>
-                                            <button onClick={() => handleDeleteCertificate(cert.id)} className="text-gray-500 hover:text-red-400"><Trash2 className="w-4 h-4" /></button>
+                                            <button type="button" aria-label="Delete certificate" onClick={() => handleDeleteCertificate(cert.id)} className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-300 hover:text-red-400"><Trash2 className="w-4 h-4" aria-hidden="true" /></button>
                                         </div>
                                     ))}
                                 </div>
@@ -837,17 +845,17 @@ const Admin = () => {
                         <div className="bg-white/5 border border-white/10 p-8 rounded-3xl space-y-6">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-2">
-                                    <label className="text-sm text-gray-400">Full Name</label>
+                                    <label className="text-sm text-slate-300">Full Name</label>
                                     <input
-                                        className="w-full bg-white/5 border border-white/10 rounded-xl p-3 focus:border-indigo-500 outline-none"
+                                        className="w-full bg-white/5 border border-white/10 rounded-xl p-3 focus-visible:border-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/40"
                                         value={siteSettings.full_name}
                                         onChange={e => setSiteSettings({ ...siteSettings, full_name: e.target.value })}
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-sm text-gray-400">Primary Role</label>
+                                    <label className="text-sm text-slate-300">Primary Role</label>
                                     <input
-                                        className="w-full bg-white/5 border border-white/10 rounded-xl p-3 focus:border-indigo-500 outline-none"
+                                        className="w-full bg-white/5 border border-white/10 rounded-xl p-3 focus-visible:border-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/40"
                                         value={siteSettings.role}
                                         onChange={e => setSiteSettings({ ...siteSettings, role: e.target.value })}
                                     />
@@ -855,39 +863,39 @@ const Admin = () => {
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-sm text-gray-400">Typing Words (Comma separated)</label>
+                                <label className="text-sm text-slate-300">Typing Words (Comma separated)</label>
                                 <input
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl p-3 focus:border-indigo-500 outline-none"
+                                    className="w-full bg-white/5 border border-white/10 rounded-xl p-3 focus-visible:border-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/40"
                                     value={siteSettings.typing_words}
                                     onChange={e => setSiteSettings({ ...siteSettings, typing_words: e.target.value })}
                                 />
                             </div>
 
                             <div className="space-y-4 pt-4 border-t border-white/5">
-                                <h3 className="font-bold text-gray-300">Social Links</h3>
+                                <h3 className="font-bold text-slate-200">Social Links</h3>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <div className="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/10">
-                                        <Linkedin className="w-5 h-5 text-blue-400" />
+                                    <div className="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/10 focus-within:ring-2 focus-within:ring-indigo-400/40">
+                                        <Linkedin className="w-5 h-5 text-blue-400" aria-hidden="true" />
                                         <input
-                                            className="bg-transparent border-none outline-none text-sm w-full"
+                                            className="bg-transparent border-none focus-visible:outline-none text-sm w-full"
                                             placeholder="LinkedIn URL"
                                             value={siteSettings.linkedin_url}
                                             onChange={e => setSiteSettings({ ...siteSettings, linkedin_url: e.target.value })}
                                         />
                                     </div>
-                                    <div className="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/10">
-                                        <Instagram className="w-5 h-5 text-pink-400" />
+                                    <div className="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/10 focus-within:ring-2 focus-within:ring-indigo-400/40">
+                                        <Instagram className="w-5 h-5 text-pink-400" aria-hidden="true" />
                                         <input
-                                            className="bg-transparent border-none outline-none text-sm w-full"
+                                            className="bg-transparent border-none focus-visible:outline-none text-sm w-full"
                                             placeholder="Instagram URL"
                                             value={siteSettings.instagram_url}
                                             onChange={e => setSiteSettings({ ...siteSettings, instagram_url: e.target.value })}
                                         />
                                     </div>
-                                    <div className="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/10">
-                                        <Github className="w-5 h-5 text-white" />
+                                    <div className="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/10 focus-within:ring-2 focus-within:ring-indigo-400/40">
+                                        <Github className="w-5 h-5 text-white" aria-hidden="true" />
                                         <input
-                                            className="bg-transparent border-none outline-none text-sm w-full"
+                                            className="bg-transparent border-none focus-visible:outline-none text-sm w-full"
                                             placeholder="GitHub URL"
                                             value={siteSettings.github_url}
                                             onChange={e => setSiteSettings({ ...siteSettings, github_url: e.target.value })}
@@ -897,10 +905,10 @@ const Admin = () => {
                             </div>
 
                             <div className="space-y-4 pt-4 border-t border-white/5">
-                                <h3 className="font-bold text-gray-300">About Me Photo</h3>
+                                <h3 className="font-bold text-slate-200">About Me Photo</h3>
                                 <div className="flex gap-4">
                                     <input
-                                        className="flex-1 bg-white/5 border border-white/10 rounded-xl p-3 focus:outline-none focus:border-indigo-500"
+                                        className="flex-1 bg-white/5 border border-white/10 rounded-xl p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/40 focus-visible:border-indigo-400"
                                         placeholder="About Photo URL"
                                         value={siteSettings.about_image}
                                         onChange={e => setSiteSettings({ ...siteSettings, about_image: e.target.value })}
@@ -941,18 +949,18 @@ const Admin = () => {
                             </h3>
                             <div className="space-y-4">
                                 <div className="space-y-2">
-                                    <label className="text-sm text-gray-400">Meta Title</label>
+                                    <label className="text-sm text-slate-300">Meta Title</label>
                                     <input
-                                        className="w-full bg-white/5 border border-white/10 rounded-xl p-3 focus:border-indigo-500 outline-none"
+                                        className="w-full bg-white/5 border border-white/10 rounded-xl p-3 focus-visible:border-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/40"
                                         placeholder="Site Title (for Google)"
                                         value={siteSettings.meta_title}
                                         onChange={e => setSiteSettings({ ...siteSettings, meta_title: e.target.value })}
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-sm text-gray-400">Meta Description</label>
+                                    <label className="text-sm text-slate-300">Meta Description</label>
                                     <textarea
-                                        className="w-full bg-white/5 border border-white/10 rounded-xl p-3 h-24 focus:border-indigo-500 outline-none"
+                                        className="w-full bg-white/5 border border-white/10 rounded-xl p-3 h-24 focus-visible:border-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/40"
                                         placeholder="Brief description of your site"
                                         value={siteSettings.meta_description}
                                         onChange={e => setSiteSettings({ ...siteSettings, meta_description: e.target.value })}
@@ -1026,17 +1034,17 @@ const Admin = () => {
                             {testimonials.map(t => (
                                 <div key={t.id} className="bg-white/5 border border-white/10 p-4 rounded-xl flex items-center justify-between">
                                     <div className="flex-1">
-                                        <p className="font-semibold">{t.client_name} <span className="text-gray-500 text-sm">— {t.client_role}</span></p>
-                                        <p className="text-gray-400 text-sm line-clamp-1">&ldquo;{t.review_text}&rdquo;</p>
-                                        <div className="flex items-center gap-1 mt-1">{[...Array(t.rating || 5)].map((_, i) => <Star key={i} className="w-3 h-3 text-yellow-400 fill-yellow-400" />)}</div>
+                                        <p className="font-semibold">{t.client_name} <span className="text-slate-300 text-sm">· {t.client_role}</span></p>
+                                        <p className="text-slate-300 text-sm line-clamp-1">&ldquo;{t.review_text}&rdquo;</p>
+                                        <div className="flex items-center gap-1 mt-1">{[...Array(t.rating || 5)].map((_, i) => <Star key={i} className="w-3 h-3 text-yellow-400 fill-yellow-400" aria-hidden="true" />)}</div>
                                     </div>
                                     <div className="flex gap-2 ml-4">
-                                        <button onClick={() => { setEditingTestimonial(t); setNewTestimonial({ client_name: t.client_name || "", client_role: t.client_role || "", client_photo: t.client_photo || "", rating: t.rating ?? 5, review_text: t.review_text || "", is_featured: Boolean(t.is_featured) }); }} className="p-2 bg-white/5 rounded-lg hover:bg-white/10"><Edit2 className="w-4 h-4 text-blue-400" /></button>
-                                        <button onClick={() => handleDeleteTestimonial(t.id, t.client_name)} className="p-2 bg-white/5 rounded-lg hover:bg-red-500/20"><Trash2 className="w-4 h-4 text-red-400" /></button>
+                                        <button type="button" aria-label={`Edit testimonial from ${t.client_name}`} onClick={() => { setEditingTestimonial(t); setNewTestimonial({ client_name: t.client_name || "", client_role: t.client_role || "", client_photo: t.client_photo || "", rating: t.rating ?? 5, review_text: t.review_text || "", is_featured: Boolean(t.is_featured) }); }} className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 bg-white/5 rounded-lg hover:bg-white/10"><Edit2 className="w-4 h-4 text-indigo-300" aria-hidden="true" /></button>
+                                        <button type="button" aria-label={`Delete testimonial from ${t.client_name}`} onClick={() => handleDeleteTestimonial(t.id, t.client_name)} className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 bg-white/5 rounded-lg hover:bg-red-500/20"><Trash2 className="w-4 h-4 text-red-400" aria-hidden="true" /></button>
                                     </div>
                                 </div>
                             ))}
-                            {testimonials.length === 0 && <p className="text-gray-500 text-center py-8">No testimonials yet.</p>}
+                            {testimonials.length === 0 && <p className="text-slate-300 text-center py-8">No testimonials yet.</p>}
                         </div>
                     </div>
                 )}
@@ -1047,30 +1055,30 @@ const Admin = () => {
                         <div className="bg-white/5 border border-white/10 p-6 rounded-2xl space-y-4">
                             <h3 className="font-bold">{editingExperience ? "Edit Experience" : "Add Experience"}</h3>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <input className="bg-white/5 border border-white/10 rounded-xl p-3 outline-none focus:border-indigo-500" placeholder="Year (e.g. 2024)" value={newExperience.year} onChange={e => setNewExperience({ ...newExperience, year: e.target.value })} />
-                                <input className="bg-white/5 border border-white/10 rounded-xl p-3 outline-none focus:border-indigo-500" placeholder="Title / Position" value={newExperience.title} onChange={e => setNewExperience({ ...newExperience, title: e.target.value })} />
-                                <input className="bg-white/5 border border-white/10 rounded-xl p-3 outline-none focus:border-indigo-500" placeholder="Company / Organization" value={newExperience.company} onChange={e => setNewExperience({ ...newExperience, company: e.target.value })} />
-                                <input className="bg-white/5 border border-white/10 rounded-xl p-3 outline-none focus:border-indigo-500" type="number" placeholder="Sort Order" value={newExperience.sort_order} onChange={e => setNewExperience({ ...newExperience, sort_order: parseInt(e.target.value) || 0 })} />
+                                <input className="bg-white/5 border border-white/10 rounded-xl p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400" placeholder="Year (e.g. 2024)" value={newExperience.year} onChange={e => setNewExperience({ ...newExperience, year: e.target.value })} />
+                                <input className="bg-white/5 border border-white/10 rounded-xl p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400" placeholder="Title / Position" value={newExperience.title} onChange={e => setNewExperience({ ...newExperience, title: e.target.value })} />
+                                <input className="bg-white/5 border border-white/10 rounded-xl p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400" placeholder="Company / Organization" value={newExperience.company} onChange={e => setNewExperience({ ...newExperience, company: e.target.value })} />
+                                <input className="bg-white/5 border border-white/10 rounded-xl p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400" type="number" placeholder="Sort Order" value={newExperience.sort_order} onChange={e => setNewExperience({ ...newExperience, sort_order: parseInt(e.target.value) || 0 })} />
                             </div>
-                            <textarea className="w-full bg-white/5 border border-white/10 rounded-xl p-3 h-20 outline-none focus:border-indigo-500" placeholder="Description" value={newExperience.description} onChange={e => setNewExperience({ ...newExperience, description: e.target.value })} />
+                            <textarea className="w-full bg-white/5 border border-white/10 rounded-xl p-3 h-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400" placeholder="Description" value={newExperience.description} onChange={e => setNewExperience({ ...newExperience, description: e.target.value })} />
                             <div className="flex gap-3">
-                                <button onClick={handleSaveExperience} className="bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-6 py-2 rounded-xl hover:bg-indigo-500 hover:text-white transition-all font-bold flex items-center gap-2">
-                                    <Save className="w-4 h-4" /> {editingExperience ? "Update" : "Add"}
+                                <button type="button" onClick={handleSaveExperience} className="min-h-[44px] bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 px-6 py-2 rounded-xl hover:bg-indigo-500 hover:text-white transition-all font-bold flex items-center gap-2">
+                                    <Save className="w-4 h-4" aria-hidden="true" /> {editingExperience ? "Update" : "Add"}
                                 </button>
-                                {editingExperience && <button onClick={() => { setEditingExperience(null); setNewExperience({ year: "", title: "", company: "", description: "", sort_order: 0 }); }} className="text-gray-400 hover:text-white px-4 py-2">Cancel</button>}
+                                {editingExperience && <button type="button" onClick={() => { setEditingExperience(null); setNewExperience({ year: "", title: "", company: "", description: "", sort_order: 0 }); }} className="min-h-[44px] text-slate-300 hover:text-white px-4 py-2">Cancel</button>}
                             </div>
                         </div>
                         <div className="space-y-3">
                             {experiences.map(ex => (
                                 <div key={ex.id} className="bg-white/5 border border-white/10 p-4 rounded-xl flex items-center justify-between">
-                                    <div><p className="font-semibold">{ex.year} — {ex.title}</p><p className="text-sm text-gray-400">{ex.company}</p></div>
+                                    <div><p className="font-semibold">{ex.year} · {ex.title}</p><p className="text-sm text-slate-300">{ex.company}</p></div>
                                     <div className="flex gap-2">
-                                        <button onClick={() => { setEditingExperience(ex); setNewExperience({ year: ex.year || "", title: ex.title || "", company: ex.company || "", description: ex.description || "", sort_order: ex.sort_order ?? 0 }); }} className="p-2 bg-white/5 rounded-lg hover:bg-white/10"><Edit2 className="w-4 h-4 text-blue-400" /></button>
-                                        <button onClick={() => handleDeleteExperience(ex.id, ex.title)} className="p-2 bg-white/5 rounded-lg hover:bg-red-500/20"><Trash2 className="w-4 h-4 text-red-400" /></button>
+                                        <button type="button" aria-label={`Edit ${ex.title}`} onClick={() => { setEditingExperience(ex); setNewExperience({ year: ex.year || "", title: ex.title || "", company: ex.company || "", description: ex.description || "", sort_order: ex.sort_order ?? 0 }); }} className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 bg-white/5 rounded-lg hover:bg-white/10"><Edit2 className="w-4 h-4 text-indigo-300" aria-hidden="true" /></button>
+                                        <button type="button" aria-label={`Delete ${ex.title}`} onClick={() => handleDeleteExperience(ex.id, ex.title)} className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 bg-white/5 rounded-lg hover:bg-red-500/20"><Trash2 className="w-4 h-4 text-red-400" aria-hidden="true" /></button>
                                     </div>
                                 </div>
                             ))}
-                            {experiences.length === 0 && <p className="text-gray-500 text-center py-8">No experiences yet.</p>}
+                            {experiences.length === 0 && <p className="text-slate-300 text-center py-8">No experiences yet.</p>}
                         </div>
                     </div>
                 )}

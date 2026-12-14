@@ -40,25 +40,18 @@ const Certificate = ({ ImgSertif }) => {
 						},
 					},
 				}}>
-				{/* Certificate Image with Initial Filter */}
-				<Box
-					sx={{
-						position: "relative",
-						"&::before": {
-							content: '""',
-							position: "absolute",
-							top: 0,
-							left: 0,
-							right: 0,
-							bottom: 0,
-							backgroundColor: "rgba(0, 0, 0, 0.1)",
-							zIndex: 1,
-						},
-					}}>
+				<button
+					type="button"
+					onClick={handleOpen}
+					aria-label="View certificate full size"
+					className="w-full block text-left p-0 border-0 bg-transparent relative"
+				>
 					<img
 						className="certificate-image"
 						src={ImgSertif}
-						alt="Certificate"
+						alt="Certificate preview"
+						width={400}
+						height={300}
 						style={{
 							width: "100%",
 							height: "auto",
@@ -67,13 +60,13 @@ const Certificate = ({ ImgSertif }) => {
 							filter: "contrast(1.10) brightness(0.9) saturate(1.1)",
 							transition: "filter 0.3s ease",
 						}}
-						onClick={handleOpen}
 					/>
-				</Box>
+				</button>
 
 				{/* Hover Overlay */}
 				<Box
 					className="overlay"
+					aria-hidden="true"
 					sx={{
 						position: "absolute",
 						top: 0,
@@ -82,10 +75,9 @@ const Certificate = ({ ImgSertif }) => {
 						bottom: 0,
 						opacity: 0,
 						transition: "all 0.3s ease",
-						cursor: "pointer",
+						pointerEvents: "none",
 						zIndex: 2,
-					}}
-					onClick={handleOpen}>
+					}}>
 					{/* Hover Content */}
 					<Box
 						className="hover-content"
@@ -151,25 +143,23 @@ const Certificate = ({ ImgSertif }) => {
 						maxHeight: "90vh",
 						m: 0,
 						p: 0,
-						outline: "none",
-						"&:focus": {
-							outline: "none",
-						},
 					}}>
 					{/* Close Button */}
 					<IconButton
 						onClick={handleClose}
+						aria-label="Close certificate preview"
 						sx={{
 							position: "absolute",
 							right: 16,
 							top: 16,
+							minWidth: 44,
+							minHeight: 44,
 							color: "white",
-							bgcolor: "rgba(0,0,0,0.6)",
+							bgcolor: "rgba(0,0,0,0.7)",
 							zIndex: 1,
 							padding: 1,
 							"&:hover": {
-								bgcolor: "rgba(0,0,0,0.8)",
-								transform: "scale(1.1)",
+								bgcolor: "rgba(0,0,0,0.85)",
 							},
 						}}
 						size="large">
@@ -180,6 +170,8 @@ const Certificate = ({ ImgSertif }) => {
 					<img
 						src={ImgSertif}
 						alt="Certificate Full View"
+						width={1200}
+						height={900}
 						style={{
 							display: "block",
 							maxWidth: "100%",

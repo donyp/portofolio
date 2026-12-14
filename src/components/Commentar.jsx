@@ -31,7 +31,9 @@ const Comment = memo(({ comment, formatDate, isPinned = false, onReply, isReply 
                     <img
                         src={profileSrc}
                         alt={`${safeUserName}'s profile`}
-                        className={`w-10 h-10 rounded-full object-cover border-2 flex-shrink-0  ${isPinned || isCreator ? 'border-purple-500/50' : 'border-indigo-500/30'
+                        width={40}
+                        height={40}
+                        className={`w-10 h-10 rounded-full object-cover border-2 flex-shrink-0  ${isPinned || isCreator ? 'border-indigo-400/60' : 'border-white/20'
                             }`}
                         loading="lazy"
                     />
@@ -65,8 +67,9 @@ const Comment = memo(({ comment, formatDate, isPinned = false, onReply, isReply 
                             </span>
                             {!isReply && onReply && (
                                 <button
+                                    type="button"
                                     onClick={() => onReply(comment)}
-                                    className="text-[10px] sm:text-xs text-indigo-400 hover:text-indigo-300 transition-colors font-medium"
+                                    className="min-h-[44px] px-2 inline-flex items-center text-xs text-indigo-300 hover:text-indigo-200 transition-colors font-medium"
                                 >
                                     Reply
                                 </button>
@@ -269,6 +272,7 @@ const Komentar = () => {
             setReplies(reps);
         } catch (error) {
             console.error('Error fetching comments:', error);
+            setError('Failed to load comments.');
         }
     };
 
@@ -357,19 +361,21 @@ const Komentar = () => {
     const totalComments = comments.length + (pinnedComment ? 1 : 0);
 
     return (
-        <div className="w-full bg-gradient-to-b from-white/10 to-white/5 rounded-2xl  backdrop-blur-xl shadow-xl" data-aos="fade-up" data-aos-duration="1000">
-            <div className="p-6 border-b border-white/10" data-aos="fade-down" data-aos-duration="800">
+        <div className="w-full bg-[#0b0a1c] border border-white/15 rounded-xl">
+            <div className="p-6 border-b border-white/10">
                 <div className="flex items-center gap-3">
-                    <div
-                        className="p-2 rounded-xl bg-indigo-500/20 cursor-pointer hover:bg-indigo-500/30 transition-colors"
+                    <button
+                        type="button"
+                        className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 transition-colors"
                         onClick={handleLogoClick}
+                        aria-label="Creator Login"
                         title="Creator Login"
                     >
-                        <MessageCircle className="w-6 h-6 text-indigo-400" />
-                    </div>
+                        <MessageCircle className="w-6 h-6 text-indigo-300" aria-hidden="true" />
+                    </button>
                     <h3 className="text-xl font-semibold text-white">
-                        Comments <span className="text-indigo-400">({totalComments})</span>
-                        {isCreatorMode && <span className="ml-2 text-[10px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded-full uppercase tracking-wider font-bold animate-pulse">Creator Mode</span>}
+                        Comments <span className="text-indigo-300">({totalComments})</span>
+                        {isCreatorMode && <span className="ml-2 text-xs bg-indigo-500/20 text-indigo-200 px-2 py-0.5 rounded-md font-semibold">Creator Mode</span>}
                     </h3>
                 </div>
             </div>
