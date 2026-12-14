@@ -16,12 +16,12 @@ const ContactPage = () => {
       <div className="container mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start justify-center">
           {/* Comments Section */}
-          <div className="w-full">
+          <div className="w-full bg-white/5 backdrop-blur-xl rounded-2xl p-4 shadow-2xl" data-aos="fade-right" data-aos-duration="1000">
             <Komentar />
           </div>
 
           {/* Social Links Section */}
-          <div className="w-full">
+          <div className="w-full" data-aos="fade-left" data-aos-duration="1000">
             <SocialLinks />
           </div>
         </div>

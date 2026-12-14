@@ -62,15 +62,8 @@ const Navbar = () => {
         } else {
             document.body.style.overflow = 'unset';
         }
-        const handleKeyDown = (e) => {
-            if (e.key === "Escape" && isOpen) {
-                setIsOpen(false);
-            }
-        };
-        window.addEventListener("keydown", handleKeyDown);
         return () => {
             document.body.style.overflow = 'unset';
-            window.removeEventListener("keydown", handleKeyDown);
         };
     }, [isOpen]);
 
@@ -193,17 +186,15 @@ const Navbar = () => {
                     {/* Mobile Menu Button */}
                     <div className="md:hidden">
                         <button
-                            type="button"
                             onClick={() => setIsOpen(!isOpen)}
                             aria-label="Toggle Menu"
-                            aria-expanded={isOpen}
-                            className={`relative min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 text-white hover:text-white transition-transform duration-300 ease-in-out transform ${isOpen ? "rotate-90" : "rotate-0"
+                            className={`relative p-2 text-white hover:text-white transition-transform duration-300 ease-in-out transform ${isOpen ? "rotate-90 scale-125" : "rotate-0 scale-100"
                                 }`}
                         >
                             {isOpen ? (
-                                <X className="w-6 h-6" aria-hidden="true" />
+                                <X className="w-6 h-6" />
                             ) : (
-                                <Menu className="w-6 h-6" aria-hidden="true" />
+                                <Menu className="w-6 h-6" />
                             )}
                         </button>
                     </div>
@@ -223,24 +214,23 @@ const Navbar = () => {
 
                 {/* Sidebar Panel */}
                 <aside
-                    className={`absolute top-0 right-0 h-full w-72 max-w-[85vw] bg-[#030014] border-l border-white/10 shadow-2xl transform transition-transform duration-300 ease-out ${isOpen ? "translate-x-0" : "translate-x-full"
+                    className={`absolute top-0 right-0 h-full w-72 max-w-[85vw] bg-[#030014]/95 backdrop-blur-xl border-l border-white/10 shadow-2xl transform transition-transform duration-300 ease-out ${isOpen ? "translate-x-0" : "translate-x-full"
                         }`}
                 >
                     <div className="flex items-center justify-between p-5 border-b border-white/10">
                         <a
                             href="/"
                             onClick={(e) => scrollToSection(e, "/")}
-                            className="text-xl font-bold text-indigo-400"
+                            className="text-xl font-bold bg-gradient-to-r from-[#a855f7] to-[#6366f1] bg-clip-text text-transparent"
                         >
                             DS.
                         </a>
                         <button
-                            type="button"
                             onClick={() => setIsOpen(false)}
                             aria-label="Close Menu"
-                            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 rounded-lg text-slate-200 hover:text-white hover:bg-white/10 transition-colors"
+                            className="p-2 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors"
                         >
-                            <X className="w-6 h-6" aria-hidden="true" />
+                            <X className="w-6 h-6" />
                         </button>
                     </div>
 

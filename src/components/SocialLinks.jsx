@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import {
   Linkedin,
   Instagram,
+  Mail,
+  MessageCircle,
   ExternalLink,
 } from "lucide-react";
 import AOS from "aos";
@@ -27,6 +29,24 @@ const socialLinks = [
     color: "#E4405F",
     gradient: "from-[#833AB4] via-[#E4405F] to-[#FCAF45]",
   },
+  {
+    name: "WhatsApp",
+    displayName: "WhatsApp",
+    subText: "Chat langsung",
+    icon: MessageCircle,
+    url: "https://wa.me/6285117778351",
+    color: "#25D366",
+    gradient: "from-[#25D366] to-[#128C7E]",
+  },
+  {
+    name: "Email",
+    displayName: "Email",
+    subText: "donisugiharto322@gmail.com",
+    icon: Mail,
+    url: "mailto:donisugiharto322@gmail.com",
+    color: "#818CF8",
+    gradient: "from-[#6366f1] to-[#a855f7]",
+  },
 ];
 
 const SocialLinks = () => {
@@ -41,9 +61,12 @@ const SocialLinks = () => {
   }, []);
 
   return (
-    <div className="w-full bg-[#0b0a1c] border border-white/15 rounded-xl p-6 py-8">
-      <h3 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
-        <span className="inline-block w-8 h-1 bg-indigo-500 rounded-full" aria-hidden="true"></span>
+    <div className="w-full bg-gradient-to-br from-white/10 to-white/5 rounded-2xl p-6 py-8 backdrop-blur-xl">
+      <h3
+        className="text-xl font-semibold text-white mb-6 flex items-center gap-2"
+        data-aos="fade-down"
+      >
+        <span className="inline-block w-8 h-1 bg-indigo-500 rounded-full"></span>
         Connect With Me
       </h3>
 

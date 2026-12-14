@@ -21,9 +21,9 @@ const ScrollToTopButton = () => {
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       aria-label="Scroll to top"
-      className="fixed bottom-6 right-6 z-50 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#0b0a1c] text-white border border-indigo-400/40 hover:bg-indigo-600 hover:border-indigo-400 transition-colors duration-200"
+      className="fixed bottom-6 right-6 z-50 p-3 rounded-full bg-gradient-to-r from-[#6366f1]/90 to-[#a855f7]/90 text-white shadow-lg shadow-purple-500/25 border border-white/20 backdrop-blur-md hover:scale-110 transition-all duration-300"
     >
-      <ArrowUp className="w-5 h-5" aria-hidden="true" />
+      <ArrowUp className="w-5 h-5" />
     </button>
   );
 };

@@ -70,8 +70,7 @@ const ProjectDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [project, setProject] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
+  const [, setIsImageLoaded] = useState(false);
   const [imgError, setImgError] = useState(false);
   const [likes, setLikes] = useState(0);
   const [isLiked, setIsLiked] = useState(false);
@@ -94,31 +93,28 @@ const ProjectDetails = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
     setImgError(false);
-    setIsLoading(true);
-    setNotFound(false);
     const fetchProjectData = async () => {
-      try {
-        // Try to get from localStorage first
-        const storedProjects = safeJsonParse(localStorage.getItem("projects"), []);
-        const currentIndex = storedProjects.findIndex((p) => String(p.id) === id);
-        let selectedProject = storedProjects[currentIndex];
+      // Try to get from localStorage first
+      const storedProjects = safeJsonParse(localStorage.getItem("projects"), []);
+      const currentIndex = storedProjects.findIndex((p) => String(p.id) === id);
+      let selectedProject = storedProjects[currentIndex];
 
-        // FALLBACK: Fetch from Supabase if not found in local cache
-        if (!selectedProject) {
+      // FALLBACK: Fetch from Supabase if not found in local cache
+      if (!selectedProject) {
+        try {
           const { data } = await supabase.from("projects").select("*").eq("id", id).single();
           if (data) selectedProject = data;
+        } catch (err) {
+          console.error("Supabase fallback fetch error:", err);
         }
+      }
 
-        if (!selectedProject) {
-          setNotFound(true);
-          return;
-        }
-
+      if (selectedProject) {
         const enhancedProject = {
           ...selectedProject,
           Features: selectedProject.Features || [],
           TechStack: selectedProject.TechStack || [],
-          Github: selectedProject.Github || '',
+          Github: selectedProject.Github || 'https://github.com/donyp',
         };
         setProject(enhancedProject);
         // Reset states
@@ -168,11 +164,6 @@ const ProjectDetails = () => {
           setViews(currentViews);
         };
         handleView();
-      } catch (err) {
-        console.error("Error loading project:", err);
-        setNotFound(true);
-      } finally {
-        setIsLoading(false);
       }
     };
 
@@ -242,58 +233,46 @@ const ProjectDetails = () => {
     return num;
   };
 
-  if (isLoading) {
+  if (!project) {
     return (
       <div className="min-h-screen bg-[#030014] flex items-center justify-center">
-        <div className="text-center space-y-6">
-          <div className="w-16 h-16 md:w-20 md:h-20 mx-auto border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin" />
-          <h2 className="text-xl md:text-2xl font-bold text-white">Loading Project...</h2>
+        <div className="text-center space-y-6 animate-fadeIn">
+          <div className="w-16 h-16 md:w-24 md:h-24 mx-auto border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin" />
+          <h2 className="text-xl md:text-3xl font-bold text-white">Loading Project...</h2>
         </div>
       </div>
     );
   }
 
-  if (notFound || !project) {
-    return (
-      <main className="min-h-screen bg-[#030014] flex items-center justify-center px-4">
-        <div className="text-center space-y-5 max-w-md">
-          <h1 className="text-2xl md:text-3xl font-bold text-white">Proyek Tidak Ditemukan</h1>
-          <p className="text-slate-300 text-sm md:text-base">
-            Data proyek tidak tersedia atau gagal dimuat.
-          </p>
-          <button
-            type="button"
-            onClick={() => navigate('/')}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            Kembali ke Beranda
-          </button>
-        </div>
-      </main>
-    );
-  }
-
   return (
-    <main className="min-h-screen bg-[#030014] px-[2%] sm:px-0 relative overflow-hidden">
+    <div className="min-h-screen bg-[#030014] px-[2%] sm:px-0 relative overflow-hidden">
+      {/* Background animations remain unchanged */}
+      <div className="fixed inset-0">
+        <div className="absolute -inset-[10px] opacity-20">
+          <div className="absolute top-0 -left-4 w-72 md:w-96 h-72 md:h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob" />
+          <div className="absolute top-0 -right-4 w-72 md:w-96 h-72 md:h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-2000" />
+          <div className="absolute -bottom-8 left-20 w-72 md:w-96 h-72 md:h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-4000" />
+        </div>
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#4f4f4f10_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f10_1px,transparent_1px)] bg-[size:24px_24px]" />
+      </div>
+
       <div className="relative" key={id}>
         <div className="max-w-7xl mx-auto px-4 md:px-6 pt-24 pb-8 md:py-16">
-          <div className="flex items-center space-x-2 md:space-x-4 mb-8 md:mb-12">
+          <div className="flex items-center space-x-2 md:space-x-4 mb-8 md:mb-12 animate-fadeIn">
             <button
-              type="button"
               onClick={() => {
                 navigate('/');
                 setTimeout(() => window.scrollTo(0, 0), 100);
               }}
-              className="group inline-flex items-center space-x-2 min-h-[44px] px-4 md:px-5 py-2 bg-[#0b0a1c] rounded-lg text-white hover:bg-white/10 transition-colors border border-white/15 text-sm md:text-base"
+              className="group inline-flex items-center space-x-1.5 md:space-x-2 px-3 md:px-5 py-2 md:py-2.5 bg-white/5 backdrop-blur-xl rounded-xl text-white/90 hover:bg-white/10 transition-all duration-300 border border-white/10 hover:border-white/20 text-sm md:text-base"
             >
-              <ArrowLeft className="w-4 h-4 md:w-5 md:h-5" aria-hidden="true" />
+              <ArrowLeft className="w-4 h-4 md:w-5 md:h-5 group-hover:-translate-x-1 transition-transform" />
               <span>Back</span>
             </button>
-            <div className="flex items-center space-x-1 md:space-x-2 text-sm md:text-base text-slate-300">
+            <div className="flex items-center space-x-1 md:space-x-2 text-sm md:text-base text-white/50">
               <span>Projects</span>
-              <ChevronRight className="w-4 h-4" aria-hidden="true" />
-              <span className="text-white truncate">{project.Title}</span>
+              <ChevronRight className="w-3 h-3 md:w-4 md:h-4" />
+              <span className="text-white/90 truncate">{project.Title}</span>
             </div>
           </div>
 
@@ -450,8 +429,6 @@ const ProjectDetails = () => {
                 ) : project.video_url ? (
                   <video
                     src={project.video_url}
-                    width={800}
-                    height={450}
                     controls
                     className="w-full object-cover"
                   />
@@ -459,35 +436,33 @@ const ProjectDetails = () => {
                   <img
                     src={project.Img}
                     alt={project.Title}
-                    width={800}
-                    height={450}
-                    fetchPriority="high"
-                    className="w-full object-cover"
+                    className="w-full object-cover transform transition-transform duration-700 will-change-transform group-hover:scale-105"
+                    onLoad={() => setIsImageLoaded(true)}
                     onError={() => setImgError(true)}
                   />
                 ) : (
-                  <div className="w-full aspect-video bg-white/5 flex items-center justify-center text-slate-300 text-sm">
+                  <div className="w-full aspect-video bg-white/5 flex items-center justify-center text-gray-500 text-sm">
                     Preview image unavailable
                   </div>
                 )}
+                <div className="absolute inset-0 border-2 border-white/0 group-hover:border-white/10 transition-colors duration-300 rounded-2xl" />
               </div>
 
             </div>
           </div>
 
           {/* Next/Prev Navigation */}
-          <div className="flex justify-between items-center mt-16 pt-8 border-t border-white/10">
+          <div className="flex justify-between items-center mt-16 pt-8 border-t border-white/10 animate-fadeIn">
             <div className="flex-1 w-1/2 pr-4">
               {prevProject && (
                 <button
-                  type="button"
                   onClick={() => navigate(`/project/${prevProject.id}`)}
-                  className="group flex flex-col items-start gap-1 text-left w-full min-h-[44px] rounded-lg p-2 hover:bg-white/5 transition-colors"
+                  className="group flex flex-col items-start gap-1 text-left w-full focus:outline-none"
                 >
-                  <span className="text-slate-300 text-xs md:text-sm flex items-center gap-1 group-hover:text-indigo-300 transition-colors">
-                    <ArrowLeft className="w-3 h-3 md:w-4 md:h-4" aria-hidden="true" /> Previous
+                  <span className="text-gray-400 text-xs md:text-sm flex items-center gap-1 group-hover:text-blue-400 transition-colors">
+                    <ArrowLeft className="w-3 h-3 md:w-4 md:h-4" /> Previous
                   </span>
-                  <span className="text-white font-medium group-hover:text-indigo-200 transition-colors truncate w-full text-sm md:text-base">
+                  <span className="text-white font-medium group-hover:text-blue-300 transition-colors truncate w-full text-sm md:text-base">
                     {prevProject.Title}
                   </span>
                 </button>
@@ -500,14 +475,13 @@ const ProjectDetails = () => {
             <div className="flex-1 w-1/2 pl-4 flex justify-end">
               {nextProject && (
                 <button
-                  type="button"
                   onClick={() => navigate(`/project/${nextProject.id}`)}
-                  className="group flex flex-col items-end gap-1 text-right w-full min-h-[44px] rounded-lg p-2 hover:bg-white/5 transition-colors"
+                  className="group flex flex-col items-end gap-1 text-right w-full focus:outline-none"
                 >
-                  <span className="text-slate-300 text-xs md:text-sm flex items-center gap-1 group-hover:text-indigo-300 transition-colors">
-                    Next <ChevronRight className="w-3 h-3 md:w-4 md:h-4" aria-hidden="true" />
+                  <span className="text-gray-400 text-xs md:text-sm flex items-center gap-1 group-hover:text-blue-400 transition-colors">
+                    Next <ChevronRight className="w-3 h-3 md:w-4 md:h-4" />
                   </span>
-                  <span className="text-white font-medium group-hover:text-indigo-200 transition-colors truncate w-full text-sm md:text-base">
+                  <span className="text-white font-medium group-hover:text-blue-300 transition-colors truncate w-full text-sm md:text-base">
                     {nextProject.Title}
                   </span>
                 </button>
@@ -517,7 +491,7 @@ const ProjectDetails = () => {
         </div>
       </div>
 
-    </main>
+    </div>
   );
 };
 

@@ -20,25 +20,26 @@ import { Code, Award, Boxes, Search } from "lucide-react";
 
 const ToggleButton = ({ onClick, isShowingMore }) => (
   <button
-    type="button"
     onClick={onClick}
     className="
-      min-h-[44px] px-4 py-2
-      text-slate-200 
+      px-3 py-1.5
+      text-slate-300 
       hover:text-white 
       text-sm 
       font-medium 
-      transition-colors 
-      duration-200
-      inline-flex 
+      transition-all 
+      duration-300 
+      ease-in-out
+      flex 
       items-center 
       gap-2
-      bg-[#0b0a1c]
+      bg-white/5 
       hover:bg-white/10
-      rounded-lg
+      rounded-md
       border 
-      border-white/15
-      hover:border-indigo-400/50
+      border-white/10
+      hover:border-white/20
+      backdrop-blur-sm
       group
       relative
       overflow-hidden
@@ -112,15 +113,8 @@ export default function FullWidthTabs() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const [isLoading, setIsLoading] = useState(() => !localStorage.getItem('projects'));
-  const [fetchError, setFetchError] = useState("");
-  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
+  const isMobile = window.innerWidth < 768;
   const initialItems = isMobile ? 2 : 4;
-
-  useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
 
   useEffect(() => {
     AOS.init({
@@ -160,10 +154,8 @@ export default function FullWidthTabs() {
       localStorage.setItem("projects", JSON.stringify(projectData));
       localStorage.setItem("certificates", JSON.stringify(certificateData));
       localStorage.setItem("techStacks", JSON.stringify(techStackData));
-      setFetchError("");
     } catch (error) {
       console.error("Error fetching data from Supabase:", error.message);
-      setFetchError("Gagal memuat data portofolio. Silakan coba muat ulang.");
     } finally {
       setIsLoading(false);
     }
@@ -335,15 +327,14 @@ export default function FullWidthTabs() {
           <TabPanel value={value} index={0} dir={theme.direction}>
             <div className="container mx-auto flex flex-col md:flex-row gap-5 mb-8">
               {/* Search Bar */}
-              <div className="flex items-center relative w-full md:w-80 bg-[#0b0a1c] border border-white/15 rounded-xl focus-within:ring-2 focus-within:ring-indigo-400/40 focus-within:border-indigo-400 transition-colors duration-200 group">
-                <Search className="ml-3 w-4 h-4 text-slate-300 group-focus-within:text-indigo-300 transition-colors" aria-hidden="true" />
+              <div className="flex items-center relative w-full md:w-80 bg-white/5 border border-white/10 rounded-xl focus-within:ring-2 focus-within:ring-purple-500/20 focus-within:border-purple-500/50 transition-all duration-300 group">
+                <Search className="ml-3 w-4 h-4 text-gray-400 group-focus-within:text-purple-400 transition-colors" />
                 <input
                   type="text"
-                  aria-label="Search projects"
                   placeholder="Search projects..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full min-h-[44px] pl-3 pr-4 py-2.5 bg-transparent border-none text-sm text-white placeholder-slate-400 focus:outline-none"
+                  className="w-full pl-3 pr-4 py-2.5 bg-transparent border-none text-sm text-gray-200 placeholder-gray-500 focus:outline-none"
                 />
               </div>
 
@@ -352,11 +343,10 @@ export default function FullWidthTabs() {
                 {categories.map((category, index) => (
                   <button
                     key={index}
-                    type="button"
                     onClick={() => setActiveCategory(category)}
-                    className={`min-h-[44px] px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-200 ${activeCategory === category
-                      ? "bg-indigo-600 border border-indigo-400 text-white"
-                      : "bg-[#0b0a1c] border border-white/15 text-slate-300 hover:bg-white/10 hover:text-white"
+                    className={`px-4 py-2 text-sm font-medium rounded-xl transition-all duration-300 ${activeCategory === category
+                      ? "bg-gradient-to-r from-blue-500/20 to-purple-500/20 border border-purple-500/50 text-white"
+                      : "bg-white/5 border border-white/10 text-gray-400 hover:bg-white/10 hover:text-white hover:border-white/20"
                       }`}
                   >
                     {category}
@@ -364,11 +354,6 @@ export default function FullWidthTabs() {
                 ))}
               </div>
             </div>
-            {fetchError && projects.length === 0 && (
-              <p className="text-center text-amber-300 text-sm py-6" role="status">
-                {fetchError}
-              </p>
-            )}
 
             <div className="container mx-auto flex justify-center items-center overflow-hidden">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 2xl:grid-cols-3 gap-5 w-full">
@@ -426,19 +411,17 @@ export default function FullWidthTabs() {
 
           <TabPanel value={value} index={1} dir={theme.direction}>
             <div className="container mx-auto flex justify-center items-center overflow-hidden">
-              {isLoading && certificates.length === 0 ? (
-                <p className="text-slate-300 text-sm py-10">Loading certificates...</p>
-              ) : certificates.length === 0 ? (
-                <p className="text-slate-300 text-sm py-10">No certificates available yet.</p>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-3 md:gap-5 gap-4 w-full">
-                  {displayedCertificates.map((certificate, index) => (
-                    <div key={certificate.id || index}>
-                      <Certificate ImgSertif={certificate.Img} />
-                    </div>
-                  ))}
-                </div>
-              )}
+              <div className="grid grid-cols-1 md:grid-cols-3 md:gap-5 gap-4">
+                {displayedCertificates.map((certificate, index) => (
+                  <div
+                    key={certificate.id || index}
+                    data-aos={index % 3 === 0 ? "fade-up-right" : index % 3 === 1 ? "fade-up" : "fade-up-left"}
+                    data-aos-duration={index % 3 === 0 ? "1000" : index % 3 === 1 ? "1200" : "1000"}
+                  >
+                    <Certificate ImgSertif={certificate.Img} />
+                  </div>
+                ))}
+              </div>
             </div>
             {certificates.length > initialItems && (
               <div className="mt-6 w-full flex justify-start">
@@ -452,19 +435,17 @@ export default function FullWidthTabs() {
 
           <TabPanel value={value} index={2} dir={theme.direction}>
             <div className="container mx-auto flex justify-center items-center overflow-hidden pb-[5%]">
-              {isLoading && techStacks.length === 0 ? (
-                <p className="text-slate-300 text-sm py-10">Loading skills...</p>
-              ) : techStacks.length === 0 ? (
-                <p className="text-slate-300 text-sm py-10">No skills added yet.</p>
-              ) : (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 lg:gap-8 gap-5 w-full">
-                  {techStacks.map((stack, index) => (
-                    <div key={stack.id || index}>
-                      <TechStackIcon TechStackIcon={stack.icon} Language={stack.name || stack.language || ""} />
-                    </div>
-                  ))}
-                </div>
-              )}
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 lg:gap-8 gap-5">
+                {techStacks.map((stack, index) => (
+                  <div
+                    key={index}
+                    data-aos={index % 3 === 0 ? "fade-up-right" : index % 3 === 1 ? "fade-up" : "fade-up-left"}
+                    data-aos-duration={index % 3 === 0 ? "1000" : index % 3 === 1 ? "1200" : "1000"}
+                  >
+                    <TechStackIcon TechStackIcon={stack.icon} Language={stack.name || stack.language || ""} />
+                  </div>
+                ))}
+              </div>
             </div>
           </TabPanel>
         </SwipeableViews>

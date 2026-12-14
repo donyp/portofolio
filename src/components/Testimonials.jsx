@@ -7,7 +7,6 @@ const Testimonials = () => {
     const [currentIndex, setCurrentIndex] = useState(0);
     const [loading, setLoading] = useState(true);
     const [photoError, setPhotoError] = useState(false);
-    const [fetchError, setFetchError] = useState("");
 
     useEffect(() => {
         setPhotoError(false);
@@ -23,12 +22,8 @@ const Testimonials = () => {
             .select("*")
             .order("created_at", { ascending: false });
 
-        if (error) {
-            console.error("Error fetching testimonials:", error);
-            setFetchError("Gagal memuat ulasan klien.");
-        } else {
-            setTestimonials(data || []);
-        }
+        if (error) console.error("Error fetching testimonials:", error);
+        else setTestimonials(data || []);
         setLoading(false);
     };
 
@@ -57,14 +52,6 @@ const Testimonials = () => {
         );
     }
 
-    if (fetchError) {
-        return (
-            <section className="py-16 px-[5%] md:px-[10%]" id="Testimonials">
-                <p className="text-center text-amber-300 text-sm" role="status">{fetchError}</p>
-            </section>
-        );
-    }
-
     if (testimonials.length === 0) return null;
 
     const current = testimonials[currentIndex];
@@ -81,21 +68,19 @@ const Testimonials = () => {
                 </div>
 
                 {/* Testimonial Card */}
-                <div className="relative">
-                    <div className="bg-[#0b0a1c] border border-white/15 rounded-2xl p-8 md:p-12 relative overflow-hidden">
+                <div className="relative" data-aos="fade-up" data-aos-delay="100">
+                    <div className="bg-white/5 border border-white/10 rounded-3xl p-8 md:p-12 backdrop-blur-xl relative overflow-hidden">
                         {/* Quote icon */}
-                        <Quote className="absolute top-6 right-6 w-12 h-12 text-indigo-400/15" aria-hidden="true" />
+                        <Quote className="absolute top-6 right-6 w-12 h-12 text-purple-500/10" />
 
                         <div className="flex flex-col md:flex-row items-center gap-8">
                             {/* Photo */}
                             <div className="shrink-0">
-                                <div className="w-20 h-20 md:w-24 md:h-24 rounded-full overflow-hidden border-2 border-indigo-400/30 bg-white/5">
+                                <div className="w-20 h-20 md:w-24 md:h-24 rounded-full overflow-hidden border-2 border-purple-500/30 bg-white/5">
                                     {current.client_photo && !photoError ? (
                                         <img
                                             src={current.client_photo}
                                             alt={current.client_name}
-                                            width={96}
-                                            height={96}
                                             onError={() => setPhotoError(true)}
                                             className="w-full h-full object-cover"
                                         />
@@ -140,43 +125,36 @@ const Testimonials = () => {
 
                     {/* Navigation */}
                     {testimonials.length > 1 && (
-                        <div className="flex items-center justify-center gap-2 mt-8">
+                        <div className="flex items-center justify-center gap-4 mt-8">
                             <button
-                                type="button"
                                 onClick={prevSlide}
                                 aria-label="Previous testimonial"
-                                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg bg-[#0b0a1c] border border-white/15 hover:bg-white/10 transition-colors"
+                                className="p-2 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
                             >
-                                <ChevronLeft className="w-5 h-5 text-slate-200" aria-hidden="true" />
+                                <ChevronLeft className="w-5 h-5 text-gray-400" />
                             </button>
 
                             {/* Dots */}
-                            <div className="flex items-center">
+                            <div className="flex items-center gap-2">
                                 {testimonials.map((_, i) => (
                                     <button
                                         key={i}
-                                        type="button"
                                         onClick={() => setCurrentIndex(i)}
                                         aria-label={`Go to testimonial ${i + 1}`}
-                                        className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center"
-                                    >
-                                        <span
-                                            className={`h-2 rounded-full transition-all duration-300 ${i === currentIndex
-                                                ? "w-6 bg-indigo-400"
-                                                : "w-2 bg-white/25 hover:bg-white/50"
-                                                }`}
-                                        />
-                                    </button>
+                                        className={`w-2 h-2 rounded-full transition-all duration-300 ${i === currentIndex
+                                            ? "w-6 bg-purple-500"
+                                            : "bg-white/20 hover:bg-white/40"
+                                            }`}
+                                    />
                                 ))}
                             </div>
 
                             <button
-                                type="button"
                                 onClick={nextSlide}
                                 aria-label="Next testimonial"
-                                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg bg-[#0b0a1c] border border-white/15 hover:bg-white/10 transition-colors"
+                                className="p-2 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
                             >
-                                <ChevronRight className="w-5 h-5 text-slate-200" aria-hidden="true" />
+                                <ChevronRight className="w-5 h-5 text-gray-400" />
                             </button>
                         </div>
                     )}
