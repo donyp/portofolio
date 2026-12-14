@@ -2,8 +2,6 @@ import { useEffect } from "react";
 import {
   Linkedin,
   Instagram,
-  Mail,
-  MessageCircle,
   ExternalLink,
 } from "lucide-react";
 import AOS from "aos";
@@ -28,24 +26,6 @@ const socialLinks = [
     url: "https://www.instagram.com/doniisgh/?hl=id",
     color: "#E4405F",
     gradient: "from-[#833AB4] via-[#E4405F] to-[#FCAF45]",
-  },
-  {
-    name: "WhatsApp",
-    displayName: "WhatsApp",
-    subText: "Chat langsung",
-    icon: MessageCircle,
-    url: "https://wa.me/6285117778351",
-    color: "#25D366",
-    gradient: "from-[#25D366] to-[#128C7E]",
-  },
-  {
-    name: "Email",
-    displayName: "Email",
-    subText: "donisugiharto322@gmail.com",
-    icon: Mail,
-    url: "mailto:donisugiharto322@gmail.com",
-    color: "#818CF8",
-    gradient: "from-[#6366f1] to-[#a855f7]",
   },
 ];
 
